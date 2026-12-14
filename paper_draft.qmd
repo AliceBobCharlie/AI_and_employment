@@ -80,7 +80,7 @@ measured.
 
 ### 2.1 What this design cannot do
 
-Two consequences follow, and we state them plainly.
+Two consequences follow.
 
 The first is that this paper doesn't contain strict evidence about what AI can or cannot do. What it offers is a framework — an account of which variables bear on the question and of the space those variables form — rather than an estimate of substitution risk for any occupation. The function mapping a position in that space to a probability of displacement is not estimated here; the paper fixes the arguments of that function and leaves its coefficients to work that can measure capability.
 
@@ -104,7 +104,7 @@ Frontier work advances on one of two fronts. GDPval (Patwardhan et al., 2025 [WP
 
 **Prior attempts to analyse the structure of O\*NET.** Alabdulkareem et al. (2018) analysed O\*NET with the skills as objects rather than the occupations. They normalised the occupation-by-skill matrix by revealed comparative advantage and binarised it, and found two communities — one social and cognitive, one sensory and physical. We follow that work in seeking structure rather than imposing it, and depart from it in two respects: we do not binarise, since thresholding discards the intermediate values that distinguish occupations differing by degree, and we take occupations rather than skills as the objects, because displacement attaches to occupations.
 
-The closest methodological precedent is Lise and Postel-Vinay (2020), who run principal component analysis on over two hundred O\*NET descriptors, retain the first three components, and recombine them to satisfy three exclusion restrictions — that mathematics reflects only cognitive requirements, mechanical knowledge only manual, and social perceptiveness only interpersonal — stating that the resulting labels rest on those restrictions. The procedure is ours; the object is not. Their components are an input to a structural model of sorting, and the properties of the reduction are accordingly left unexamined. The number of components is fixed at three and no test of that number is reported, nor eigenvalues, variance shares, or any diagnostic of stability; the authors note that for a one-dimensional variant of their model they remain agnostic as to what the first principal component measures. The estimation is run on a worker-week panel of a single survey cohort, so occupations enter weighted by employment and occupations nobody in that cohort held are absent; the Level rather than the Importance scale is used; and descriptors that could not be assigned in advance to one of the three target concepts are dropped before the decomposition. Each of these is appropriate to their purpose and consequential for ours. Benzell et al. (2019 [WP]) reach eight factors on similar data by pruning items until each loads cleanly on one factor. Neither tests whether the reported components reproduce on an independent subset of occupations.
+The closest methodological precedent is Lise and Postel-Vinay (2020), who run principal component analysis on over 200 O\*NET descriptors, retain the first three components, and recombine them to satisfy three exclusion restrictions — that mathematics reflects only cognitive requirements, mechanical knowledge only manual, and social perceptiveness only interpersonal — stating that the resulting labels rest on those restrictions. The procedure is ours; the object is not. Their components are an input to a structural model of sorting, and the properties of the reduction are accordingly left unexamined. The number of components is fixed at three and no test of that number is reported, nor eigenvalues, variance shares, or any diagnostic of stability; the authors note that for a one-dimensional variant of their model they remain agnostic as to what the first principal component measures. The estimation is run on a worker-week panel of a single survey cohort, so occupations enter weighted by employment and occupations nobody in that cohort held are absent; the Level rather than the Importance scale is used; and descriptors that could not be assigned in advance to one of the three target concepts are dropped before the decomposition. Each of these is appropriate to their purpose and consequential for ours. Benzell et al. (2019 [WP]) reach eight factors on similar data by pruning items until each loads cleanly on one factor. Neither tests whether the reported components reproduce on an independent subset of occupations.
 
 **Labour-market position.** Whether a technically feasible substitution is carried out depends on more than capability, and a separate literature has established that the relevant variables are neither negligible nor recoverable from the content of the work. Svanberg et al. (2024 [WP]) find that cost and firm size leave most technically automatable vision work unattractive to automate, with the binding constraint being that most firms are too small to justify the fixed cost. Weeden (2002) maps five institutionalised closure devices — licensing, educational credentialing, voluntary certification, association representation and unionisation — onto 488 occupations, and finds that the returns to them are not tightly linked to the complexity of the occupation's knowledge base: institutional position and occupational content are largely separate things, which is the proposition our treatment of the labour-market variables assumes and tests. The direction of the institutional effect on substitution, as distinct from wages, is unsettled. Collective agreements may restrain what an employer does with a technology, but by attaching rents to a job they may equally invite its automation (Acemoglu and Restrepo, 2024), and minimum wage increases have been shown to accelerate the automation of automatable work (Lordan and Neumark, 2018). We therefore treat these variables as a dimension to be located rather than as a protective factor to be assumed.
 
@@ -124,7 +124,7 @@ occupational features, and Section 4.3 how we obtain the labour-market
 variables, most of which O\*NET does not contain.
 
 O\*NET is the successor to the *Dictionary of Occupational Titles*, maintained for
-the US Department of Labor. It describes roughly nine hundred detailed
+the US Department of Labor. It describes roughly 900 detailed
 occupations on several hundred numeric scales, rated by job incumbents surveyed
 within each occupation, by occupation experts and by trained occupational
 analysts. We use release 31.0, published in August 2026. Its organising scheme,
@@ -142,11 +142,6 @@ that O\*NET publishes (Figure 1).
 </figure>
 ```
 
-We take the blocks in turn, quoting O\*NET's definition of each and saying
-whether we use it and why. The definitions are quoted from O\*NET OnLine or,
-where it gives none, from the Content Model page of the O\*NET Resource Center
-(National Center for O\*NET Development, n.d.-a, n.d.-b). Five blocks enter the
-feature matrix.
 
 **Abilities.** "Abilities are enduring attributes of the individual that
 influence performance." The ratings are made by trained occupational analysts
@@ -161,7 +156,7 @@ you need for most jobs, such as reading, writing, math, and learning";
 communication, problem solving, and team work"; and software skills are "using
 specific programs and applications for work tasks." Trained occupational
 analysts rate the essential and transferable skills of every occupation;
-together they hold thirty-five elements, which we use as one block. Where an
+together they hold 35 elements, which we use as one block. Where an
 ability is enduring, a skill is
 acquired, which bears on how quickly an occupation could be re-staffed or its
 workers retrained if part of the work were automated. Software Skills are
@@ -172,8 +167,8 @@ used in the present analysis.
 **Knowledge.** "Knowledge is organized sets of principles and facts applying in
 general domains." The ratings come from a survey of incumbents for about 72
 percent of the occupations analysed here, from occupation experts for about 27
-percent, and, for the remaining nine, from provisional analyst ratings that
-O\*NET publishes until a survey is completed. There are thirty-three domains, from administration and
+percent, and, for the remaining 9 occupations, from provisional analyst ratings that
+O\*NET publishes until a survey is completed. There are 33 domains, from administration and
 management to law, medicine and engineering. The block bears on substitution
 with a caveat we state rather than resolve: what O\*NET treats as separate
 domains, because each takes a person years to acquire, may not be separate for a
@@ -184,7 +179,7 @@ is what it is used for here.
 occurring on multiple jobs." The raters are the same as for Knowledge. O\*NET
 groups them into information input, mental
 processes, work output and interacting with others. We use the general level,
-the forty-one activities rated for every occupation; the intermediate and
+the 41 activities rated for every occupation; the intermediate and
 detailed levels below it classify task statements and are not rated. Of the
 five blocks this is the closest to what is actually done rather than to what the
 doer is like, and it is therefore the block most directly comparable to the
@@ -253,7 +248,7 @@ Schedules (regular, irregular, seasonal). O\*NET publishes them as category
 percentages (CTP) and as a mean category (CT). Here the mean is no summary.
 Work Schedules is a nominal item, so the mean of its category codes has no
 meaning, and the mean of Duration cannot tell an occupation of part-time and
-long-hours workers from one in which everyone works forty hours. We use the
+long-hours workers from one in which everyone works 40 hours. We use the
 percentages, leaving out the standard category of each item, 40 hours and
 regular, since the three sum to 100.
 
@@ -266,8 +261,8 @@ reasons, in order of weight.
 
 The first is precision. A Level rating is far more often too imprecise to use
 than the Importance rating of the same element. O\*NET marks such ratings with a
-Recommend Suppress flag: for survey data when fewer than ten people responded,
-when fewer than fifteen responded and all gave the same answer, or when the
+Recommend Suppress flag: for survey data when fewer than 10 people responded,
+when fewer than 15 responded and all gave the same answer, or when the
 standard error exceeds half the rating itself; for analyst data when the
 standard error exceeds 0.51. In release 31.0 the flag falls on 6,168 of the
 146,551 Level rows in the four blocks, and on 69 of the same number of
@@ -300,25 +295,25 @@ are used together.
 
 **Missingness.** Of the 1,016 O\*NET-SOC codes that release 31.0 lists, 105 have
 no ratings in any block and one is rated in only two of the five; every other
-occupation is complete in all five blocks, apart from nine that lack the
+occupation is complete in all five blocks, apart from 9 that lack the
 working-time percentages (see below). Missingness in the feature data is therefore
 almost entirely a matter of whole rows, and what
 needs explaining is which rows are absent and why. The composition of the 105
 is not arbitrary, and the SOC coding system itself identifies most of it.
 
-Ninety-four of the 105, or 89.5 percent, are not occupations in the sense the
-survey needs. Seventy-four are artefacts of the classification. The SOC
+Of the 105, 94, or 89.5 percent, are not occupations in the sense the
+survey needs. Of these, 74 are artefacts of the classification. The SOC
 reserves, within each broad group, a detailed code whose four-digit portion ends
 in 9 for the "All Other" residual: `51-3099`, `43-4199` and the like collect the
 scattered jobs that belong to a group without warranting a line of their own. A
 residual bucket is heterogeneous by construction, so there is no coherent
 occupation for O\*NET to survey and it does not survey one. The military major
-group, `55-xxxx`, nineteen codes, is likewise outside the civilian survey frame
+group, `55-xxxx`, 19 codes, is likewise outside the civilian survey frame
 in its entirety. The last is legislators, who are elected rather than employed.
 Dropping these is not a judgement about which occupations matter but the absence
 of anything to measure.
 
-The remaining eleven are ordinary detailed occupations, created or split in the
+The remaining 11 are ordinary detailed occupations, created or split in the
 2018 SOC revision, which O\*NET's rolling survey has not yet reached; emergency
 medical technicians, separated from the former combined code for technicians and
 paramedics, are an example. Their descriptor rows are empty because collection
@@ -333,12 +328,12 @@ out of the data and introduce a large bias into exactly the occupations
 concerned. Scattered gaps could be filled from a column median or a neighbouring
 occupation, with little at stake in any one cell, but an occupation with no
 measurements at all leaves nothing to anchor a fill. The loss is also small:
-twelve of the 922 ordinary detailed occupations, 1.3 percent.
+12 of the 922 ordinary detailed occupations, 1.3 percent.
 
 **910 detailed occupations remain, and this is the analysis set throughout.**
 Their 220-column feature matrix is complete as published, with one exception:
-nine occupations have Work Context ratings but no category percentages, so
-their four working-time columns, 36 cells in all, take the column median. These
+9 occupations have Work Context ratings but no category percentages, so
+their 4 working-time columns, 36 cells in all, take the column median. These
 are the only imputed feature values. The few Importance and Context ratings
 that O\*NET flags for low precision, 69 and 121 rows respectively, are kept as
 published.
@@ -351,7 +346,7 @@ costs little: the estimand is the covariance structure rather than a set of
 coefficients, and collinearity concentrates that structure in a few directions.
 For clustering, many dimensions can blur distances until every occupation looks
 about equally far from every other, hiding groups that exist; Section 5.2 rules
-this out by repeating the clustering on the leading ten components. For
+this out by repeating the clustering on the leading 10 components. For
 regression, the width does bite. With 220 predictors against 910 observations,
 ordinary least squares fits the training folds almost exactly and generalises
 arbitrarily, returning large negative cross-validated R² values. The regressions
@@ -417,8 +412,8 @@ education on two scales: RL, the scale of earlier releases, for 758 of the
 occupations analysed, and RQ for the other 143, never both for one occupation.
 RQ appears only among occupations whose education data were collected for this
 release, and its category labels are the response options of the Education and
-Training questionnaire as revised in February 2025. Its twelve categories match
-RL's in number and order. Ten are worded identically; two are reworded, First
+Training questionnaire as revised in February 2025. Its 12 categories match
+RL's in number and order. Of these, 10 are worded identically and 2 are reworded, First
 Professional Degree becoming Doctor's Degree, Professional Practice (such as a
 J.D. or an M.D.), and Doctoral Degree becoming Doctor's Degree,
 Research/Scholarship (such as a Ph.D.). We merge the two scales category by
@@ -433,8 +428,8 @@ doctorate rather than a first professional degree; post-secondary certificates
 and some college courses also lose about two percentage points each, at about
 two standard errors. We record these rather than correct for them.
 
-Nine of the 910 occupations have no rows in either file: 333 cells, absent as a
-whole block rather than scattered. They are the nine whose descriptor ratings are
+Of the 910 occupations, 9 have no rows in either file: 333 cells, absent as a
+whole block rather than scattered. They are the 9 whose descriptor ratings are
 still provisional analyst ratings, which come without the respondent
 distributions this block reports. No cell is missing anywhere else. Two further
 items in these files, the importance of a job-related professional certification
@@ -446,23 +441,23 @@ and so sets the return to replacing it; the spread of wages within an occupation
 indicates whether the code holds one job or several, which bears on whether an
 occupation-level substitution measure means anything for the people in it. We
 take the national May 2024 Occupational Employment and Wage Statistics: mean,
-median and the tenth, twenty-fifth, seventy-fifth and ninetieth percentiles of
+median and the 10th, 25th, 75th and 90th percentiles of
 annual pay. OEWS keys on the six-digit SOC, which maps one to one onto
 O\*NET-SOC codes once the decimal extension is truncated, so the join loses no
 information; where several O\*NET variants share a six-digit code — the
 specialisms under Physicians, for instance — each variant receives the same
 value, which is a property of the published data rather than of our handling.
-Coverage is 96.2 percent at the tenth percentile and falls to 90.5 percent at
-the ninetieth, and the two causes of that gap are different in kind.
+Coverage is 96.2 percent at the 10th percentile and falls to 90.5 percent at
+the 90th, and the two causes of that gap are different in kind.
 
-Thirty-five occupations have no annual wage figure of any kind. They do not look
-like a random thirty-five: they arrive in families — the three buyers and
+OEWS has no annual wage figure of any kind for 35 occupations. They do not look
+like a random 35: they arrive in families — the three buyers and
 purchasing agents codes, the two appraisers codes, the two counsellor codes, two
 special education teacher codes, the six clinical laboratory technologist and
 technician codes, home health aides with personal care aides, the two teaching
 assistant codes, tour guides with travel guides, three assembler codes, three
 first-line supervisor codes — which is the signature of OEWS publishing at a
-broader SOC line than the one O\*NET rates. Four of the thirty-five are different
+broader SOC line than the one O\*NET rates. Four of the 35 are different
 again: actors, dancers, musicians and singers, and disc jockeys outside radio
 have an OEWS employment figure but no annual wage, work in those occupations
 being too irregular for an annual figure to be published.
@@ -470,19 +465,19 @@ being too irregular for an annual figure to be published.
 The second cause is top-coding, and it runs the other way: the occupation is in
 OEWS and the value is suppressed because it exceeds the cap OEWS places on
 annual wages, \$239,200. The suppression is nested and tells its own story about
-the top of the distribution. The ninetieth percentile is suppressed for
-fifty-one occupations — chief executives, most managerial codes, lawyers,
+the top of the distribution. The 90th percentile is suppressed for
+51 occupations — chief executives, most managerial codes, lawyers,
 physicists, airline and commercial pilots, the dental and physician
-specialisms; the seventy-fifth for twenty-five, by which point the managers are
+specialisms; the 75th for 25, by which point the managers are
 down to the two chief executive codes and almost everything left is medicine;
-and the median for eighteen, all of them physician or dental specialisms, where
+and the median for 18, all of them physician or dental specialisms, where
 more than half of all holders earn above the cap. Missingness of this kind
 carries information: it states that the true value lies above \$239,200.
 
 **Employment.** Employment is the scale of any displacement, and it is also a
 control: a substitution measure that correlates with occupation size may be
 measuring size. It comes from the same OEWS release and joins the same way.
-Thirty-one occupations have no employment figure, and they are the same
+No employment figure is available for 31 occupations, and they are the same
 occupations that have no wage, less the four — actors, dancers, musicians and
 singers, and disc jockeys — for which OEWS reports employment but not annual
 pay.
@@ -499,13 +494,13 @@ occupations share a coverage rate. Broadcasting does not bias the value, but it
 attenuates any correlation the variable takes part in, and it means the number
 should not be read as a statement about the unionisation of a single
 occupation. The join runs through the BLS National Employment Matrix crosswalk.
-Thirty occupations cannot be matched through it, so coverage is 96.7 percent;
-they are the same thirty that are absent from the projections tables below.
+The crosswalk leaves 30 occupations unmatched, so coverage is 96.7 percent;
+they are the same 30 that are absent from the projections tables below.
 
 **Occupational prestige.** Social standing may protect an occupation
 independently of its technical content. We take the Occupational Prestige Ratings project.
 Several rated job titles can fall under one six-digit SOC, and where they do the
-ratings are averaged. Fifty-four occupations are unrated, almost all of them
+ratings are averaged. Of the 910, 54 are unrated, almost all of them
 detailed management titles the project did not cover; coverage is 94.1 percent.
 
 **Separation rates.** How readily workers leave an occupation says how far it
@@ -514,7 +509,7 @@ been observed first, and the two ways of leaving are not the same event. We take
 both from table 1.10 of the BLS Employment Projections: the labour-force exit
 rate, the projected annual share of workers who leave employment altogether, and
 the occupational transfer rate, the share who move to a different occupation.
-The table keys on the six-digit SOC. Thirty occupations are absent from it;
+The table keys on the six-digit SOC. It lacks 30 occupations;
 coverage is 96.7 percent for both.
 
 **Self-employment.** Where the work is done by the self-employed there is no
@@ -522,7 +517,7 @@ employer to make the substitution decision, so the mechanism by which a
 technology displaces labour is different in kind rather than weaker. We take the
 self-employed share from table 1.2 of the same projections release, on the same
 six-digit key. Blanks in that table denote negligible self-employment rather
-than an unmeasured quantity, and are read as zero. The same thirty occupations
+than an unmeasured quantity, and are read as zero. The same 30 occupations
 are absent from this table altogether, and are also set to zero; for them this
 is an assumption rather than a reading of the source.
 
@@ -558,14 +553,14 @@ and all of it happens in one script so that every analysis reads the same
 numbers. Where a high wage percentile is missing while a lower one is present,
 the occupation is in OEWS and the value has been suppressed above the cap; it is
 filled at the cap, \$239,200. Filling it at the column median would place a
-surgeon below their own tenth percentile, which is not a conservative choice but
-an incorrect one. Ninety-four cells are filled this way. Where every wage
+surgeon below their own 10th percentile, which is not a conservative choice but
+an incorrect one. This fills 94 cells. Where every wage
 percentile is missing the occupation has no anchor, and the six cells take the
-column median: 210 cells across the thirty-five occupations. The three wage
+column median: 210 cells across the 35 occupations. The three wage
 ratios are then recomputed from the filled levels rather than filled directly,
 which keeps them consistent with the levels and no less than one.
 Self-employment is set to zero as described above. Everything else — the unrated
-prestige scores, the missing union coverage and separation rates, the nine ETE
+prestige scores, the missing union coverage and separation rates, the 9 ETE
 rows — takes the column median.
 
 Three considerations bound the risk this introduces. The variables carrying most
@@ -576,16 +571,16 @@ imputation decision can be producing the axes. And the imputation is confined to
 one step rather than repeated in each script. What it cannot be defended against
 is a systematic difference between the occupations a source omits and those it
 covers: the median fill assumes absence is uninformative, and for the
-thirty-five occupations with no OEWS wage we have no evidence either way.
+35 occupations with no OEWS wage we have no evidence either way.
 
 Standardisation is deliberately not applied at this stage. The ridge regressions
 of Section 5.6 fit their scaler within training folds only, and storing
 standardised values would carry test-fold information into the training set.
 
 **Transformations.** Three are applied before any variable in this section is
-used. Employment spans several orders of magnitude, with a maximum sixty-seven
+used. Employment spans several orders of magnitude, with a maximum 67
 times its median, and enters as a logarithm. Wages enter as two summaries rather
-than nine percentiles — the log of the median as a level, the ninetieth-to-tenth
+than nine percentiles — the log of the median as a level, the 90th-to-10th
 ratio as a dispersion — because nine near-collinear measurements of one quantity
 would otherwise give that quantity nine votes against one for every other
 variable. And the highest category of each education, training and experience
@@ -652,7 +647,7 @@ nearest other cluster. Values near 0.5 and above indicate separated groups;
 values near 0.2 indicate a partition imposed on a continuum.
 
 **Occupations do not form groups.** The best silhouette is 0.223, at k = 2, and
-it falls as k rises. Repeating the test in the leading ten principal components,
+it falls as k rises. Repeating the test in the leading 10 principal components,
 in case distance concentration in 220 dimensions was obscuring structure, raises
 it to 0.310 — still far from separation. Repeating it on the RCA-binarised
 matrix, which is the representation Alabdulkareem et al. use, gives 0.225.
@@ -700,7 +695,7 @@ at least cluster by family, and the classification the data already comes filed
 under lets us check. Within a SOC major group the mean distance between
 occupations in the three-axis space is 8.12; between groups it is 14.45, a ratio
 of 0.562. Distances alone do not say whether that is separation, so we take the
-twenty-two major groups as given clusters and score them by the silhouette
+22 major groups as given clusters and score them by the silhouette
 coefficient used above. They score −0.101 in the three-axis space and 0.019 in
 the full 220 features. A negative value means that the typical occupation is
 closer to the members of some other major group than to the members of its own.
@@ -712,10 +707,10 @@ into food service. That is what a gradient is.
 
 The same comparison says something about the classification itself. Three
 continuous coordinates reconstruct 53.1 percent of the feature matrix; the
-twenty-two-way SOC major grouping reconstructs 44.3 percent, and at matched
+22-way SOC major grouping reconstructs 44.3 percent, and at matched
 degrees of freedom the comparison is 79.7 against 44.3 (the coordinates are
 recovered in Section 5.3, and the reconstruction is computed there). A
-twenty-two-way classification is a richer description than three numbers by any
+22-way classification is a richer description than three numbers by any
 count of parameters, and it recovers less of the data. The taxonomy spends its
 degrees of freedom marking boundaries that are not there. It was not built to be
 efficient — it was built for statistical reporting, grouping by industry and
@@ -743,9 +738,9 @@ correlations destroyed, here by permuting each column independently, 200
 times. The permuted matrix has the same occupations, the same variables and the
 same distribution in every column as the real one, but no relationships between
 columns, so its eigenvalues show what data of this shape produce by chance.
-**Fifteen components exceed the 95th percentile of the null**, and together
-they account for 75.7 percent of the variance; the fifteenth only narrowly
-(1.90, against a null of 1.87), and the sixteenth (1.77, against 1.85) not at
+**15 components exceed the 95th percentile of the null**, and together
+they account for 75.7 percent of the variance; the 15th only narrowly
+(1.90, against a null of 1.87), and the 16th (1.77, against 1.85) not at
 all. @tbl-eigenvalues lists the components up to 80 percent of the
 variance.
 
@@ -779,7 +774,7 @@ variance.
 Parallel analysis says which components are more than noise, not how many to
 keep. A coordinate system also needs its axes to mean the same thing when
 someone else estimates them, so we test the stability of each component. Each of
-the fifteen is refitted on 200 bootstrap resamples of the occupations and on 200
+the 15 is refitted on 200 bootstrap resamples of the occupations and on 200
 random half-splits, every resample standardised and decomposed on its own, and
 matched back by Tucker's congruence coefficient. The bootstrap asks whether a
 component survives resampling the same occupations; the split-half asks whether
@@ -813,7 +808,7 @@ the variance.**
 : Stability of each component (5th percentile of congruence) {#tbl-component-stability}
 
 The three stable components leave 46.9 percent of the variance undescribed,
-while the fifteen components above chance hold 75.7 percent. That is too much
+while the 15 components above chance hold 75.7 percent. That is too much
 to set aside. We set the gap between each eigenvalue and the next against the
 sampling error of an eigenvalue estimated on half the occupations, about
 λ√(2 / (n/2)) (North et al., 1982). The first three eigenvalues are 6.7 to 8.4
@@ -886,7 +881,7 @@ Taken as a block, components 4 to 6 reproduce, at 0.934. Neither component 4
 alone nor the pair 5–6 does, and neither does any larger or smaller block that
 starts at the fourth component: the three reproduce together or not at all.
 Nor does any of the 15 blocks of two or three components between the seventh
-and the fifteenth; the closest, components 7 to 9, reaches 0.806.
+and the 15th; the closest, components 7 to 9, reaches 0.806.
 
 The subspace spanned by components 4 to 6 could still be curvature of the first
 three. It carries far less variance than they do, and curvature is common when
@@ -960,7 +955,7 @@ make the occupational space six-dimensional. There are still 37% variance left t
 be accounted for, but the dimensions that carry it cannot be recovered reliably
 from different samples of occupations. Components 7
 to 15 carry a further 12.3 percent of the variance, and the 24.3 percent beyond
-the fifteenth cannot be told from noise. Components 7 to 15 contain some local
+the 15th cannot be told from noise. Components 7 to 15 contain some local
 structure, curvature of the first six and error in the ratings; Section 5.5
 examines them.
 
@@ -1305,7 +1300,7 @@ percent for a direction drawn at random. The curvature is not the floor of
 individual rating scales. Replacing every column by the normal scores of its
 ranks, which removes most of what a floor does to a single scale, leaves the
 eigenvalues and the leading subspaces almost unchanged (parallel analysis counts
-fourteen components, against fifteen on the published ratings). And synthetic data built with the six-dimensional
+14 components, against 15 on the published ratings). And synthetic data built with the six-dimensional
 structure and a floor at each column's 25th percentile produce curvature
 concentrated in two of the nine components after the sixth (R² of 0.62 and
 0.24) and almost none in the rest, not spread across all nine as here; with a floor at the 10th percentile
@@ -1327,7 +1322,7 @@ Knowledge, 19 in Work Context and 28 in Work Activities, with the ratings that
 carry no standard error assumed to be as precise as those that do. Projected
 onto the components of the same 216 columns, it is 0.4 to 2.4 percent of the
 first tier, 2.6 to 5.9 percent of the second, 6.6 to 22 percent of components 7
-to 15 and 51 to 65 percent of everything beyond the fifteenth. Each range runs
+to 15 and 51 to 65 percent of everything beyond the 15th. Each range runs
 from errors independent across items to errors correlated at 0.3 among the
 items of one questionnaire, which a response style shared by one occupation's
 respondents would produce and which the published data can neither confirm nor
@@ -1352,7 +1347,7 @@ So the picture is complete as far as this sample of occupations allows. Of
 components 7 to 15, about a quarter is curvature of the first six and a further
 7 to 22 percent is rating error; the remainder is item-specific content and the
 features of small groups of occupations, none of which reproduces alone or in
-blocks. Beyond the fifteenth component, half to two thirds of the variance is
+blocks. Beyond the 15th component, half to two thirds of the variance is
 rating error. The six axes, in two tiers, are the structure the data supports;
 nothing beyond them can be recovered as structure from 910 occupations.
 
@@ -1480,7 +1475,7 @@ log wage; it is not a proxy for either.
 This is the block O\*NET publishes alongside the five feature blocks, and Section
 4.3 set out the conceptual reason for moving it; this is the empirical one. Taken
 column by column, the median share of an ETE column that the 216 feature columns
-predict is 0.157; twenty-eight of the thirty-seven columns fall below 0.3 and one
+predict is 0.157; 28 of the 37 columns fall below 0.3 and one
 exceeds 0.6. Weighted by variance the block as a whole sits at 0.34, beside union
 coverage. What preparation an occupation demands is not, in this data,
 recoverable from what the work requires, which is what one would expect if entry
@@ -1501,7 +1496,7 @@ We also attempted to reduce the block to a single intensity of preparation, and
 could not. Its leading component runs from low thresholds — no credential, no
 prior experience, brief training — to high, moving together across all four
 scales, and it accounts for only 14.9 percent of the variance within the block;
-reaching 90 percent of that variance takes twenty-five components. The reason is
+reaching 90 percent of that variance takes 25 components. The reason is
 substantive rather than technical: the block is a set of distributions, and the
 share of incumbents at each level of each scale carries its own information. The
 gap between some college and a bachelor's degree is not the same fact as the gap
@@ -1520,7 +1515,7 @@ studies need to measure.
 
 Independent, though, does not mean it will do much work. The median occupation
 has 8.6 percent coverage, 81 percent sit below 20 percent, and only
-twenty-nine of the 880 with a figure are above half — a short and familiar list
+29 of the 880 with a figure are above half — a short and familiar list
 of rail, airline, postal, public-safety and school-teaching occupations. Coverage is both low and similar from one
 occupation to the next, and a variable with little between-occupation variation
 has little power to explain why one occupation is displaced and another is not.
@@ -1787,7 +1782,7 @@ three.
 | Manicurists and Pedicurists | −1.31 | −2.43 | −0.74 |
 | Bookkeeping, Accounting, and Auditing Clerks | −1.44 | −0.81 | −0.73 |
 
-: The ten occupations furthest into each of the two corners {#tbl-corners}
+: The 10 occupations furthest into each of the two corners {#tbl-corners}
 
 ::: {.table-note}
 An occupation's depth into a corner is the smallest of its three coordinates, taken with the corner's sign, so an occupation ranks high only if it is far from zero on every axis at once. Coordinates are in standard deviations.
