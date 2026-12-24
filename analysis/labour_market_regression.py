@@ -1,43 +1,43 @@
 #!/usr/bin/env python3
-# -*- coding: utf-8 -*-
 """
-labour_market_regression.py -- how much of each labour-market variable can the
-description of the work predict? (Section 5.6)
+labour_market_regression.py -- measure how much of each labour-market variable
+the 220 feature columns predict, and how each variable correlates with the
+axes R1-R6.
 
-Each target is regressed on the 220 feature columns by ridge regression, and
-scored by five-fold cross-validated R2: the penalty is chosen and the scaler
-fitted inside each training fold. A high R2 means the variable restates
-occupational content; a low one means it carries information the features do
-not contain.
+Inputs: data/prepared/master_clean.csv, data/prepared/labour_clean.csv,
+        data/prepared/master.csv and data/prepared/labour.csv (to tell
+        published values from filled ones),
+        output/pca_rotated/occupation_coordinates.csv
+Output: one CSV per table in output/labour_market_regression/
 
-Values that clean_master.py or clean_lmv.py filled in are left out of each regression rather
-than predicted, so every R2 is computed on published values only.
+published() sets the filled values of a variable to missing (observed()), so
+every R2 and correlation is computed on published values. cv_r2() gives the
+five-fold cross-validated R2 of a ridge regression, with the scaler and the
+penalty fitted inside each training fold. Occupations that share a value
+because they share a BLS code or a Census code stay in the same fold
+(shared_data_groups()).
 
-Sections:
-  A  the R2 table of Section 5.6: R2 from all 220 features, and from each feature block alone
-  B  the education, training and experience block column by column: median R2,
-     counts below 0.3 and above 0.6, and the variance-weighted R2 of the block
-  C  descriptive figures quoted in Section 5.6: employment, self-employment
-     and union coverage, and union coverage's loading on the leading direction
-     of the eight labour-market variables
-  D  the correlation of each of the six axes R1-R6 with the eight
-     labour-market variables, the mean required education (ETE categories
-     1-11), seven Work Context items on decisions and error, and the Eloundou
-     et al. (2024) exposure measures if data/raw/eloundou_2024.csv is
-     present; on published values only, like A to C
+main() writes these tables:
 
-Run after pca_rotated.py and clean_lmv.py. Reads data/prepared/master.csv and
-data/prepared/labour.csv (to tell published values from filled ones),
-data/prepared/master_clean.csv, data/prepared/labour_clean.csv and
-output/pca_rotated/occupation_coordinates.csv. Writes
-output/labour_market_regression/orthogonality.xlsx and prints every sheet.
+  r2                 cv_r2() of each variable in TARGETS from all feature
+                     columns, and the variance-weighted R2 of the ETE columns.
+  ete_by_column      the R2 of each education, training and experience (ETE)
+                     column (ete_by_column()).
+  ete_summary        their median, the counts below 0.3 and above 0.6, and the
+                     variance-weighted R2.
+  descriptives       figures on employment, self-employment and union coverage
+                     (descriptives()).
+  axes_correlations  the correlation of each axis with the variables in
+                     TARGETS and the mean required education category
+                     (education_level(), axes_correlations()).
 """
+
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
-from pathlib import Path
 from sklearn.linear_model import RidgeCV
-from sklearn.model_selection import KFold
+from sklearn.model_selection import GroupKFold
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
@@ -45,16 +45,8 @@ RAW = Path("data/prepared/master.csv")
 RAW_LABOUR = Path("data/prepared/labour.csv")
 MASTER = Path("data/prepared/master_clean.csv")
 LABOUR_CLEAN = Path("data/prepared/labour_clean.csv")
-OUT = Path("output/labour_market_regression/orthogonality.xlsx")
+OUT = Path("output/labour_market_regression")
 AXES = Path("output/pca_rotated/occupation_coordinates.csv")
-ELOUNDOU = Path("data/raw/eloundou_2024.csv")
-ELOUNDOU_COLUMNS = ["human_rating_alpha", "human_rating_beta",
-                    "dv_rating_alpha", "dv_rating_beta"]
-WORK_CONTEXT_ITEMS = ["Consequence of Error", "Degree of Automation",
-                      "Importance of Being Exact or Accurate",
-                      "Importance of Repeating Same Tasks", "Freedom to Make Decisions",
-                      "Frequency of Decision Making", "Time Pressure"]
-SEED = 0
 ALPHAS = np.logspace(-2, 5, 30)
 
 # The feature matrix: Importance for four blocks; for Work Context, the Context
@@ -62,8 +54,8 @@ ALPHAS = np.logspace(-2, 5, 30)
 FEATURE_PREFIXES = ("skills_im__", "abilities_im__", "knowledge_im__",
                     "workact_im__", "workctx_cx__", "workctx_ctp__")
 
-# The eight labour-market variables, each with the raw columns it is computed
-# from (used to tell published values from filled ones).
+# Labour-market variables with the raw columns each is computed from (used to
+# tell published values from filled ones).
 WAGES = ["ext_wage_p10", "ext_wage_median", "ext_wage_p90"]
 LABOUR = {
     "ext_wage_level_log": WAGES,
@@ -85,16 +77,42 @@ TARGETS = {
     "ext_self_employed_pct": "self-employment share",
     "ext_employment_log": "log employment",
     "ext_wage_disp_p90p10": "wage dispersion, p90/p10",
+    "ext_age_19_21_share": "share aged 19-21",
+    "ext_age_22_25_share": "share aged 22-25",
+    "ext_age_26_34_share": "share aged 26-34",
+    "ext_age_35_44_share": "share aged 35-44",
+    "ext_age_45_54_share": "share aged 45-54",
+    "ext_age_55_64_share": "share aged 55-64",
+    "ext_age_65_up_share": "share aged 65 and over",
+    "ext_female_share": "share of women",
+    "ext_race_hispanic_share": "share Hispanic",
+    "ext_race_black_share": "share Black",
+    "ext_race_asian_pacific_share": "share Asian or Pacific Islander",
+    "ext_race_other_share": "share of other races",
+    "ext_credential_share": "share with a licence or certification",
+    "ext_credential_government_share": "share with a government-issued credential",
+    "ext_credential_required_share": "share with a credential required for the job",
+    "ext_firm_under_10_share": "share in firms under 10 employees",
+    "ext_firm_10_24_share": "share in firms of 10-24",
+    "ext_firm_25_99_share": "share in firms of 25-99",
+    "ext_firm_100_499_share": "share in firms of 100-499",
+    "ext_firm_1000_up_share": "share in firms of 1,000 and over",
 }
 
 
-def cv_r2(X, y):
+def shared_data_groups(clean):
+    """A group label per occupation: the lowest Census code under its BLS code.
+    Occupations with the same BLS code or the same Census code get one label."""
+    return clean.groupby("bls_code")["census_code"].transform("min").to_numpy()
+
+
+def cv_r2(X, y, groups):
     """Out-of-fold R2 of a ridge regression, scaler and penalty fitted in-fold.
-    Rows where y is NaN are left out."""
+    Each group is in one fold. Rows where y is NaN are left out."""
     ok = ~np.isnan(y)
-    X, y = X[ok], y[ok]
+    X, y, groups = X[ok], y[ok], groups[ok]
     pred = np.empty_like(y)
-    for train, test in KFold(5, shuffle=True, random_state=SEED).split(X):
+    for train, test in GroupKFold(5).split(X, y, groups):
         model = make_pipeline(StandardScaler(), RidgeCV(alphas=ALPHAS))
         model.fit(X[train], y[train])
         pred[test] = model.predict(X[test])
@@ -127,12 +145,12 @@ def published(clean, raw, col):
     return np.where(observed(clean, raw, col), clean[col].to_numpy(float), np.nan)
 
 
-def ete_by_column(clean, raw, X):
+def ete_by_column(clean, raw, X, groups):
     rows = []
     for col in [c for c in clean.columns if c.startswith("ete_")]:
         y = published(clean, raw, col)
         rows.append({"column": col, "occupations": int((~np.isnan(y)).sum()),
-                     "variance": np.nanvar(y), "R2": cv_r2(X, y)})
+                     "variance": np.nanvar(y), "R2": cv_r2(X, y, groups)})
     return pd.DataFrame(rows)
 
 
@@ -171,17 +189,6 @@ def descriptives(clean, raw):
             ("union: occupations above 50%", int((un > 50).sum())),
             ("union: those occupations", "; ".join(title[un[un > 50].index])),
             ("union: distinct values (CPS classes behind them)", un.nunique())]
-
-    # The eight labour-market variables decomposed on their own.
-    L = clean[list(LABOUR)]
-    Z = ((L - L.mean()) / L.std()).to_numpy()
-    ev, vec = np.linalg.eigh(np.corrcoef(Z, rowvar=False))
-    lead = vec[:, -1] * np.sign(vec[:, -1].sum())
-    j = list(LABOUR).index("ext_union_cov_pct")
-    out += [("labour-market PCA: leading share of variance", ev[-1] / ev.sum()),
-            ("labour-market PCA: union eigenvector weight", lead[j]),
-            ("labour-market PCA: union correlation with the component",
-             lead[j] * np.sqrt(ev[-1]))]
     return pd.DataFrame(out, columns=["quantity", "value"])
 
 
@@ -195,23 +202,11 @@ def education_level(clean, raw):
 
 
 def axes_correlations(clean, raw):
-    """D: each of R1-R6 against the labour-market variables and a few other
-    variables, on published values only."""
+    """The correlation of each axis with every variable, on published values."""
     axes = pd.read_csv(AXES, index_col=0).reindex(clean.index)
     names = [c for c in axes.columns if c.startswith("R")]
     variables = {label: published(clean, raw, col) for col, label in TARGETS.items()}
     variables["mean required education (ETE categories 1-11)"] = education_level(clean, raw)
-    for item in WORK_CONTEXT_ITEMS:
-        col = "workctx_cx__" + item
-        if col in clean.columns:
-            variables["Work Context: " + item] = published(clean, raw, col)
-    if ELOUNDOU.exists():
-        el = pd.read_csv(ELOUNDOU).set_index("O*NET-SOC Code").reindex(clean.index)
-        for c in ELOUNDOU_COLUMNS:
-            if c in el.columns:
-                variables["Eloundou " + c] = el[c].to_numpy(float)
-    else:
-        print(f"  ({ELOUNDOU} not found: exposure measures skipped)")
     rows = []
     for label, v in variables.items():
         ok = ~np.isnan(v)
@@ -223,20 +218,16 @@ def axes_correlations(clean, raw):
 def main():
     # features and labour market side by side, on the rows of the feature matrix
     clean = pd.read_csv(MASTER, index_col="onet_soc").join(
-        pd.read_csv(LABOUR_CLEAN, index_col="onet_soc").drop(columns="title"))
+        pd.read_csv(LABOUR_CLEAN, index_col="onet_soc", dtype={"census_code": str}).drop(columns="title"))
     raw = pd.read_csv(RAW, index_col="onet_soc", low_memory=False).join(
         pd.read_csv(RAW_LABOUR, index_col="onet_soc", low_memory=False).drop(columns="title"))
     feats = [c for c in clean.columns if c.startswith(FEATURE_PREFIXES)]
     X = clean[feats].to_numpy(float)
-    # each feature block alone, e.g. the 59 Work Context columns (CX and CTP)
-    blocks = {}
-    for c in feats:
-        block = c.split("__", 1)[0]
-        blocks.setdefault("workctx_cx" if block == "workctx_ctp" else block, []).append(c)
-    print(f"{len(clean)} occupations, {len(feats)} feature columns")
+    groups = shared_data_groups(clean)
+    print(f"[ok] read {len(clean)} occupations, {len(feats)} feature columns, "
+          f"{len(np.unique(groups))} groups with shared data")
 
-    # B first: the ETE row of the R2 table of Section 5.6 comes from it.
-    ete = ete_by_column(clean, raw, X)
+    ete = ete_by_column(clean, raw, X, groups)
     weighted = (ete["R2"] * ete["variance"]).sum() / ete["variance"].sum()
     ete_summary = pd.DataFrame([
         ("columns", len(ete)),
@@ -249,35 +240,21 @@ def main():
     rows = []
     for col, label in TARGETS.items():
         y = published(clean, raw, col)
-        row = {"variable": label, "occupations": int((~np.isnan(y)).sum()),
-               "all features": cv_r2(X, y)}
-        for b, cols in blocks.items():
-            row[b] = cv_r2(clean[cols].to_numpy(float), y)
-        rows.append(row)
-        print(f"  {label}: done")
+        rows.append({"variable": label, "occupations": int((~np.isnan(y)).sum()),
+                     "R2": cv_r2(X, y, groups)})
+        print(f"[ok] {label}")
     rows.append({"variable": "education, training and experience (variance-weighted)",
-                 "occupations": int(ete["occupations"].min()), "all features": weighted})
-    table = pd.DataFrame(rows).sort_values("all features", ascending=False)
+                 "occupations": int(ete["occupations"].min()), "R2": weighted})
+    table = pd.DataFrame(rows).sort_values("R2", ascending=False)
 
-    sheets = {"table_5_5": table, "ete_summary": ete_summary,
+    tables = {"r2": table, "ete_summary": ete_summary,
               "ete_by_column": ete.sort_values("R2"),
               "descriptives": descriptives(clean, raw),
               "axes_correlations": axes_correlations(clean, raw)}
-    OUT.parent.mkdir(parents=True, exist_ok=True)
-    with pd.ExcelWriter(OUT) as writer:
-        for name, frame in sheets.items():
-            frame.to_excel(writer, sheet_name=name, index=False)
-    with pd.option_context("display.width", 250, "display.max_columns", 20,
-                           "display.max_colwidth", 200,
-                           "display.float_format", "{:.3f}".format):
-        for name, frame in sheets.items():
-            print(f"\n=== {name} ===")
-            if name in ("ete_summary", "descriptives"):
-                for q, v in frame.itertuples(index=False):
-                    print(f"  {q}: {v:.3f}" if isinstance(v, float) else f"  {q}: {v}")
-            else:
-                print(frame.to_string(index=False))
-    print(f"\n[ok] wrote {OUT}")
+    OUT.mkdir(parents=True, exist_ok=True)
+    for name, frame in tables.items():
+        frame.to_csv(OUT / f"{name}.csv", index=False)
+    print(f"[ok] wrote {', '.join(f'{name}.csv' for name in tables)} to {OUT}")
 
 
 if __name__ == "__main__":
