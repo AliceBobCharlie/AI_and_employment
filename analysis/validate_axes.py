@@ -3,17 +3,18 @@
 """
 validate_axes.py -- list the occupations deepest in two corners of the R1-R3
 space, and correlate the six rotated axes with O*NET descriptors that are
-not in the feature matrix and with O*NET's own categories of the feature
-columns.
+not in the feature matrix, with O*NET's own categories of the feature
+columns, and with the task measures of Acemoglu and Autor (2011).
 
 Input:  output/pca_rotated/occupation_coordinates.csv, output/pca_rotated/axis_loadings.csv,
+        data/prepared/master_clean.csv,
         output/skillscape/skill_clusters.csv (optional), and the O*NET text
         files in the folder given as the first argument (default ONET_DIR)
 Output: one CSV per table in output/validate_axes/
 
 main() reads the R1-R6 scores (AXES) and loadings (LOADINGS) and runs the
-sections in order. Section 0 needs only AXES. If the O*NET folder does not
-exist, sections 1 to 5 are skipped with a message; a section whose O*NET
+sections in order. Section 0 needs only AXES, section 6 AXES and MASTER. If
+the O*NET folder does not exist, sections 1 to 5 are skipped with a message; a section whose O*NET
 file is missing is skipped likewise. Report.table() writes each table; Report.done() prints one status
 line per section.
 
@@ -43,6 +44,9 @@ line per section.
    associated with each end.
 5. work_styles() correlates the axes with the work styles on scale WI (or IM
    where WI is absent) of Work Styles.txt.
+6. task_measures() builds each measure in TASK_MEASURES as the sum of its
+   z-scored feature columns, those in REVERSED with a minus sign, and
+   correlates the axes with it.
 
 corr_table() gives the Pearson correlation of each axis with each column, on
 the occupations present in both.
@@ -56,7 +60,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from pca_rotated import AXES, LOADINGS, OUTDIR
+from pca_rotated import AXES, LOADINGS, MASTER, OUTDIR
 
 OUT = OUTDIR / "validate_axes"
 SKILL_CLUSTERS = OUTDIR / "skillscape" / "skill_clusters.csv"
@@ -95,6 +99,33 @@ FALLBACK = {
     "4.C.1": "Interpersonal relationships", "4.C.2": "Physical work conditions",
     "4.C.3": "Structural job characteristics",
 }
+
+# The task measures of Acemoglu and Autor (2011) and the feature columns of each.
+# "Determine Tasks, Priorities and Goals" is their "Structured v. Unstructured Work".
+TASK_MEASURES = {
+    "non-routine cognitive: analytical": [
+        "workact_im__Analyzing Data or Information",
+        "workact_im__Thinking Creatively",
+        "workact_im__Interpreting the Meaning of Information for Others"],
+    "non-routine cognitive: interpersonal": [
+        "workact_im__Establishing and Maintaining Interpersonal Relationships",
+        "workact_im__Guiding, Directing, and Motivating Subordinates",
+        "workact_im__Coaching and Developing Others"],
+    "routine cognitive": [
+        "workctx_cx__Importance of Repeating Same Tasks",
+        "workctx_cx__Importance of Being Exact or Accurate",
+        "workctx_cx__Determine Tasks, Priorities and Goals"],
+    "routine manual": [
+        "workctx_cx__Pace Determined by Speed of Equipment",
+        "workact_im__Controlling Machines and Processes",
+        "workctx_cx__Spend Time Making Repetitive Motions"],
+    "non-routine manual physical": [
+        "workact_im__Operating Vehicles, Mechanized Devices, or Equipment",
+        "workctx_cx__Spend Time Using Your Hands to Handle, Control, or Feel Objects, Tools, or Controls",
+        "abilities_im__Manual Dexterity",
+        "abilities_im__Spatial Orientation"],
+}
+REVERSED = {"workctx_cx__Determine Tasks, Priorities and Goals"}
 
 ONET_DIR = Path("data/raw/onet_31_0")   # replaced by the argument, if given
 
@@ -307,6 +338,24 @@ def work_styles(rep, axes):
 
 
 # --------------------------------------------------------------------------- #
+# 6. Task measures
+# --------------------------------------------------------------------------- #
+def task_measures(rep, axes):
+    X = pd.read_csv(MASTER, index_col="onet_soc")
+    absent = [c for columns in TASK_MEASURES.values() for c in columns if c not in X.columns]
+    if absent:
+        rep.skip("6 task measures", f"not in {MASTER}: {'; '.join(absent)}")
+        return
+    measures = {}
+    for name, columns in TASK_MEASURES.items():
+        Z = (X[columns] - X[columns].mean()) / X[columns].std()
+        signs = pd.Series({c: -1 if c in REVERSED else 1 for c in columns})
+        measures[name] = (Z * signs).sum(axis=1)
+    r = corr_table(axes, pd.DataFrame(measures))
+    rep.table("task_measures", r.T.rename_axis("task measure"), index=True)
+
+
+# --------------------------------------------------------------------------- #
 # 1b. Skill clusters against the categories
 # --------------------------------------------------------------------------- #
 def skill_clusters(rep, L, name2cat):
@@ -341,19 +390,21 @@ def main():
     rep = Report()
     corners(rep, scores)
     rep.done("0 corners")
-    if not ONET_DIR.exists():
+    if ONET_DIR.exists():
+        print(f"[ok] O*NET files from {ONET_DIR}")
+        name2cat = element_categories()
+        categories(rep, L, name2cat)
+        if name2cat:
+            skill_clusters(rep, L, name2cat)
+        rep.done("1 categories")
+        for section, run in (("2 interests", interests), ("3 job zones", job_zones),
+                             ("4 software", software), ("5 work styles", work_styles)):
+            run(rep, axes)
+            rep.done(section)
+    else:
         print(f"[skip] 1-5: {ONET_DIR} not found")
-        return
-    print(f"[ok] O*NET files from {ONET_DIR}")
-    name2cat = element_categories()
-    categories(rep, L, name2cat)
-    if name2cat:
-        skill_clusters(rep, L, name2cat)
-    rep.done("1 categories")
-    for section, run in (("2 interests", interests), ("3 job zones", job_zones),
-                         ("4 software", software), ("5 work styles", work_styles)):
-        run(rep, axes)
-        rep.done(section)
+    task_measures(rep, axes)
+    rep.done("6 task measures")
 
 
 if __name__ == "__main__":
