@@ -3,9 +3,11 @@
 build_lmv.py -- assemble the raw table of labour-market variables, one row per
 O*NET-SOC code.
 
-Inputs: the O*NET text files Education and Training and Experience, and in data/raw/
+Inputs: the O*NET text files Education and Training and Experience, in
+data/raw/crosswalk/
   bls_crosswalk_cps_soc.xlsx                      BLS matrix codes and their CPS codes
   2018-occupation-code-list-and-crosswalk.xlsx    Census occupation codes and their SOC codes
+and in data/raw/labour market/
   oews_2024.xlsx                                  OEWS national estimates, May 2024
   bls_projections_2024.xlsx                       BLS Employment Projections, tables 1.2 and 1.10
   union_coverage_2024.xlsx                        union coverage by CPS occupation, 2024
@@ -28,14 +30,16 @@ load_codes() gives each six-digit SOC code (soc6) two more codes:
                the list has that SOC code.
 
 Joined on bls_code:
-  load_oews()      employment, and the mean, median and 10th, 25th, 75th and
-                   90th percentiles of annual pay. "#" is read as OEWS_CAP, and
+  load_oews()      the mean, median and 10th, 25th, 75th and 90th percentiles
+                   of annual pay. "#" is read as OEWS_CAP, and
                    the marks in OEWS_NOT_AVAILABLE as missing. Where annual
                    pay is missing, it is hourly pay times FULL_YEAR_HOURS,
                    rounded to 10 dollars ("#" is read as OEWS_HOURLY_CAP).
   load_bls()       labour-force exit and occupational transfer rates (table
-                   1.10) and the self-employed percentage (table 1.2, where a
-                   blank or a dash is read as 0).
+                   1.10); employment in 2024, self-employed included, and the
+                   self-employed percentage (table 1.2). Employment is turned
+                   from thousands into persons. A blank or a dash in the
+                   self-employed percentage is read as 0.
 Joined on onet_soc:
   load_prestige()  the rating of the occupation's own title (own_rating()).
                    Without one, the average rating of the titles of its SOC
@@ -69,11 +73,12 @@ import pandas as pd
 
 from build_master import join_blocks, occupations
 
-RAW = Path("data/raw")
+RAW = Path("data/raw/labour market")
+CROSSWALKS = Path("data/raw/crosswalk")
 OUT = Path("data/prepared/labour.csv")
 
-BLS_CROSSWALK = RAW / "bls_crosswalk_cps_soc.xlsx"
-CENSUS_CODES = RAW / "2018-occupation-code-list-and-crosswalk.xlsx"
+BLS_CROSSWALK = CROSSWALKS / "bls_crosswalk_cps_soc.xlsx"
+CENSUS_CODES = CROSSWALKS / "2018-occupation-code-list-and-crosswalk.xlsx"
 CENSUS_SHEET = 1              # position of the 2018 code list in the workbook
 OEWS_FILE = RAW / "oews_2024.xlsx"
 UNION_FILE = RAW / "union_coverage_2024.xlsx"
@@ -87,9 +92,9 @@ ETE_BLOCK = {"ete": ["Education", "Training and Experience"]}
 
 # OEWS columns kept, and their names in the table.
 OEWS_COLUMNS = {
-    "TOT_EMP": "ext_employment", "A_MEAN": "ext_wage_mean",
-    "A_MEDIAN": "ext_wage_median", "A_PCT10": "ext_wage_p10",
-    "A_PCT25": "ext_wage_p25", "A_PCT75": "ext_wage_p75", "A_PCT90": "ext_wage_p90",
+    "A_MEAN": "ext_wage_mean", "A_MEDIAN": "ext_wage_median",
+    "A_PCT10": "ext_wage_p10", "A_PCT25": "ext_wage_p25",
+    "A_PCT75": "ext_wage_p75", "A_PCT90": "ext_wage_p90",
 }
 OEWS_TOP_CODE = "#"           # wage at or above the cap
 OEWS_CAP = 239200
@@ -178,10 +183,9 @@ def load_oews():
     df = df[df["O_GROUP"].str.lower() == "detailed"].copy()
     df["bls_code"] = df["OCC_CODE"].map(soc6)
     for col, name in OEWS_COLUMNS.items():
-        df[name] = read_oews_value(df[col])
-        if col.startswith("A_"):
-            hourly = read_oews_value(df[col.replace("A_", "H_", 1)], OEWS_HOURLY_CAP)
-            df[name] = df[name].fillna((hourly * FULL_YEAR_HOURS).round(-1))
+        annual = read_oews_value(df[col])
+        hourly = read_oews_value(df[col.replace("A_", "H_", 1)], OEWS_HOURLY_CAP)
+        df[name] = annual.fillna((hourly * FULL_YEAR_HOURS).round(-1))
     return df[["bls_code"] + list(OEWS_COLUMNS.values())].drop_duplicates("bls_code")
 
 
@@ -261,14 +265,15 @@ def load_bls():
         "ext_sep_transfer_rate": pd.to_numeric(t110[find(t110, "transfer", "rate")], errors="coerce"),
     }).drop_duplicates("bls_code")
 
-    # In table 1.2 a blank or a dash is the published value 'negligible'.
+    # In the self-employed column a blank or a dash is the published value 'negligible'.
     t12 = read_line_items("Table 1.2")
     cell = t12[find(t12, "self employed")].astype(str).str.strip()
-    self_employed = pd.DataFrame({
+    jobs = pd.DataFrame({
         "bls_code": t12["bls_code"],
+        "ext_employment": (pd.to_numeric(t12["Employment, 2024"], errors="coerce") * 1000).round(),
         "ext_self_employed_pct": pd.to_numeric(cell.mask(cell == "—", "0"), errors="coerce").fillna(0),
     }).drop_duplicates("bls_code")
-    return rates.merge(self_employed, on="bls_code", how="outer")
+    return rates.merge(jobs, on="bls_code", how="outer")
 
 
 # ---------------------------------------------------------------- survey records
