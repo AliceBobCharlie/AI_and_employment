@@ -3,9 +3,10 @@
 build_exposure.py -- assemble the published measures of AI exposure and AI use,
 one row per O*NET-SOC code, and count the gaps.
 
-Inputs: the O*NET text file Occupation Data, the two code lists read by
-load_codes() of build_lmv.py, data/prepared/master_clean.csv (for the
-occupations whose gaps are counted), and in data/raw/exposure/
+Inputs: the O*NET text files Occupation Data, Task Statements and Task Ratings,
+the two code lists read by load_codes() of build_lmv.py,
+data/prepared/master_clean.csv (for the occupations whose gaps are counted), and
+in data/raw/exposure/
   occ_level.csv                                      Eloundou et al., occupation scores
   AIOE_DataAppendix.xlsx                             Felten et al., Appendix A
   estz_occscores.csv                                 Eisfeldt et al., occupation scores
@@ -46,12 +47,33 @@ indexed by O*NET-SOC code:
                     months of CLAUDE_MONTHS in which it is published; the column
                     months_ counts those months. Shares of use are published to
                     0.01, so 0 means less than 0.005 percent.
-                    use_intensity() adds the intensity of use, by bls_code: the
-                    share of all use divided by the share of all employment
-                    (1 = as much use as employment). An unpublished month counts
-                    as no use; a code with no published month has no value. The
-                    column ending in _high is the highest value the rounding
-                    allows, with unpublished shares taken as ROUNDING.
+                    use_intensity() adds two intensities of use at work, one of
+                    automation and one of augmentation, by bls_code.
+
+The intensities are built from use by task:
+
+  work_use()        gives each task its share of all use that is work and
+                    automation, and its share that is work and augmentation. The
+                    share of use is the mean over CLAUDE_MONTHS, an unpublished
+                    month counting as 0. It is multiplied by the task's share of
+                    work, and by its share of automation or by the rest. Both
+                    shares are means over the published months. A task with use
+                    but without one of these shares is dropped.
+  yearly_times()    gives each task of each occupation the times a worker does it
+                    in a year: the TIMES_PER_YEAR of the seven frequency
+                    categories, averaged with the share of workers in each, times
+                    the share of workers for whom the task is relevant.
+  task_shares()     finds every occupation that lists a task, by the text of the
+                    task, and gives each its share of the task: employment times
+                    yearly times, over the sum for the task. The employment of a
+                    bls_code is divided equally among its O*NET-SOC codes that
+                    have tasks. An occupation without a frequency for the task
+                    gets the mean of the others that list it, or 1 if none has
+                    one.
+  use_intensity()   splits the use of each task among the occupations by these
+                    shares, adds it up by bls_code, and divides the sum by the
+                    code's share of all employment. A code with no published task
+                    has no value.
 
 from_soc2010() turns values by 2010 SOC code into values by O*NET-SOC code: the
 mean over the 2010 codes that the crosswalk links to the occupation's soc6.
@@ -65,7 +87,7 @@ from pathlib import Path
 import pandas as pd
 
 from build_lmv import BLS_FILE, CROSSWALKS, load_codes, soc6
-from build_master import occupations
+from build_master import ONET_DIR, occupations, read_text
 
 RAW = Path("data/raw/exposure")
 ROWS = Path("data/prepared/master_clean.csv")
@@ -113,7 +135,8 @@ CLAUDE_METRICS = {
     "use_case_work_pct": "work_pct",
 }
 CLAUDE_MONTHS = [f"2026-{month:02d}-01" for month in range(4, 11)]
-ROUNDING = 0.005              # half of the last digit published, in percent
+# frequency category of O*NET -> times per year (260 workdays of 8 hours)
+TIMES_PER_YEAR = {1: 1, 2: 4, 3: 24, 4: 104, 5: 260, 6: 780, 7: 2080}
 CHUNK = 1_000_000
 
 
@@ -179,13 +202,13 @@ def load_observed(occ):
 
 # ---------------------------------------------------------------- Claude use
 def read_claude(path, area):
-    """The rows of one area with the metrics of CLAUDE_METRICS by occupation."""
+    """The rows of one area with the metrics of CLAUDE_METRICS, by occupation and by task."""
     columns = ["date_start", "geo_id", "category_name", "hierarchy_level",
-               "metric_id", "value", "node_external_id"]
+               "metric_id", "value", "node_external_id", "node_name"]
     parts = []
     for d in pd.read_csv(path, usecols=columns, dtype={"node_external_id": str}, chunksize=CHUNK):
         keep = ((d["geo_id"] == area)
-                & (d["category_name"] == "soc_occupation")
+                & d["category_name"].isin(["soc_occupation", "onet"])
                 & (d["hierarchy_level"] == 0)
                 & d["metric_id"].isin(list(CLAUDE_METRICS))
                 & d["date_start"].isin(CLAUDE_MONTHS))
@@ -208,28 +231,81 @@ def employment_shares():
     return jobs / jobs.sum()
 
 
-def use_intensity(use, occ):
-    """Share of use over share of employment, and its highest possible value."""
-    bls_code = occ["bls_code"]
-    total = use.groupby(use["node_external_id"].map(bls_code))["value"].sum()
-    share_of_use = total / len(CLAUDE_MONTHS)
-    codes = bls_code.value_counts()
-    highest = share_of_use.reindex(codes.index).fillna(0) + ROUNDING * codes
-    jobs = employment_shares() * 100
-    table = pd.DataFrame({"intensity": share_of_use / jobs, "intensity_high": highest / jobs})
-    return table.reindex(bls_code).set_axis(occ.index)
+def work_use(tasks):
+    """Each task's share of all use that is work, split into automation and augmentation."""
+    by_task = tasks.groupby([tasks["node_name"].str.strip(), "metric_id"])["value"]
+    use = by_task.sum().unstack()["pct"].fillna(0) / len(CLAUDE_MONTHS)
+    shares = by_task.mean().unstack() / 100
+    at_work = use * shares["use_case_work_pct"]
+    automation = shares["collaboration_bucket_automation_pct"]
+    table = pd.DataFrame({"use": use, "automation": at_work * automation,
+                          "augmentation": at_work * (1 - automation)})
+    table.loc[use == 0, ["automation", "augmentation"]] = 0
+    return table
+
+
+def yearly_times():
+    """Times a year that a worker does each task, by O*NET-SOC code and task."""
+    d = read_text(ONET_DIR / "Task Ratings.txt",
+                  {"O*NET-SOC Code": "onet_soc", "Task ID": "task_id", "Scale ID": "scale",
+                   "Category": "category", "Data Value": "value"})
+    d["value"] = pd.to_numeric(d["value"], errors="coerce") / 100
+    keys = ["onet_soc", "task_id"]
+    frequency = d[d["scale"] == "FT"].copy()
+    frequency["times"] = (pd.to_numeric(frequency["category"]).map(TIMES_PER_YEAR)
+                          * frequency["value"])
+    times = frequency.groupby(keys)["times"].sum(min_count=1)
+    relevance = d[d["scale"] == "RT"].set_index(keys)["value"]
+    return (times * relevance).rename("times")
+
+
+def task_shares(occ, jobs):
+    """The share of each bls_code in the yearly times that all workers do a task."""
+    d = read_text(ONET_DIR / "Task Statements.txt",
+                  {"O*NET-SOC Code": "onet_soc", "Task ID": "task_id", "Task": "task"})
+    d["task"] = d["task"].str.strip()
+    d["bls_code"] = d["onet_soc"].map(occ["bls_code"])
+    d = d.join(yearly_times(), on=["onet_soc", "task_id"])
+    d["times"] = d["times"].fillna(d.groupby("task")["times"].transform("mean")).fillna(1)
+
+    codes = d.groupby("bls_code")["onet_soc"].nunique()
+    d["workers"] = d["bls_code"].map(jobs / codes)
+    d["weight"] = d["workers"] * d["times"]
+    weights = d.dropna(subset=["weight"]).groupby(["task", "bls_code"])["weight"].sum()
+    return (weights / weights.groupby("task").transform("sum")).rename("share").reset_index()
+
+
+def use_intensity(tasks, occ, name):
+    """Share of use at work over share of employment, for automation and augmentation."""
+    jobs = employment_shares()
+    use = work_use(tasks)
+    d = task_shares(occ, jobs).merge(use.dropna(), left_on="task", right_index=True)
+    kept = use.loc[d["task"].unique(), "use"].sum() / use["use"].sum()
+    print(f"[ok] Claude {name}: tasks holding {kept:.1%} of the published use are kept")
+
+    kinds = ["automation", "augmentation"]
+    total = d[kinds].mul(d["share"], axis=0).groupby(d["bls_code"]).sum()
+    table = total.div(jobs * 100, axis=0).add_suffix("_intensity")
+    return table.reindex(occ["bls_code"]).set_axis(occ.index)
 
 
 def load_claude(path, area, occ):
     name = CLAUDE_FILES[(path, area)]
     rows = read_claude(path, area)
-    by_metric = rows.groupby(["node_external_id", "metric_id"])["value"]
+    by_occupation = rows[rows["category_name"] == "soc_occupation"]
+    by_metric = by_occupation.groupby(["node_external_id", "metric_id"])["value"]
     means = by_metric.mean().unstack()
     months = by_metric.count().unstack()["pct"]
     table = pd.DataFrame({f"exp_claude_{name}_{label}": means[metric]
                           for metric, label in CLAUDE_METRICS.items() if metric in means})
     table[f"months_claude_{name}"] = months
-    intensity = use_intensity(rows[rows["metric_id"] == "pct"], occ)
+
+    tasks = rows[rows["category_name"] == "onet"]
+    absent = sorted(set(CLAUDE_METRICS) - set(tasks["metric_id"]))
+    if absent:
+        print(f"[warn] Claude {name}: no intensities, the file has no {absent} by task")
+        return table
+    intensity = use_intensity(tasks, occ, name)
     return table.join(intensity.add_prefix(f"exp_claude_{name}_"), how="outer")
 
 
