@@ -11,11 +11,9 @@ occupations whose gaps are counted), and in data/raw/exposure/
   estz_occscores.csv                                 Eisfeldt et al., occupation scores
   OECD_AI_Capability_Gap_Index_public_data.xlsx      OECD, sheet Data
   microsoft_soc_metrics.csv                          Tomlinson et al., occupation scores
-  job_exposure.csv                                   Anthropic, observed exposure
+  anthropic_job_exposure.csv                         Anthropic, observed exposure
                                                      (vintage 2026_12)
   claude_1p_api.csv, claude_ai.csv                   Anthropic Economic Index v1.0
-  Sector.xlsx, Subsector.xlsx                        Census BTOS, response estimates
-  oews_industry_2024.xlsx                            OEWS, 3-digit industries, May 2024
 in data/raw/crosswalk/
   soc_2010_to_2018_crosswalk.xlsx                    BLS, 2010 and 2018 SOC codes
 and in data/raw/labour market/
@@ -43,7 +41,8 @@ indexed by O*NET-SOC code:
   load_observed()   by soc6, else by bls_code. The observed exposure score.
   load_claude()     by O*NET-SOC code, for each file and area in CLAUDE_FILES.
                     Share of all use, share of that use that is automation, and
-                    share that is work, in percent. Each is the mean over the
+                    share that is work, in percent. A metric that the file does
+                    not hold for the area is left out. Each is the mean over the
                     months of CLAUDE_MONTHS in which it is published; the column
                     months_ counts those months. Shares of use are published to
                     0.01, so 0 means less than 0.005 percent.
@@ -53,14 +52,6 @@ indexed by O*NET-SOC code:
                     as no use; a code with no published month has no value. The
                     column ending in _high is the highest value the rounding
                     allows, with unpublished shares taken as ROUNDING.
-  load_btos()       by bls_code. Percent of businesses that use AI (business)
-                    and whose employees use generative AI (employees), averaged
-                    over the industries that employ the occupation, weighted by
-                    its employment in each. industry_rates() gives the rate of a
-                    3-digit industry: the mean of its published values from
-                    BTOS_START on, else that of its sector. The column
-                    cover_btos_ is the share of the occupation's employment in
-                    industries with a rate.
 
 from_soc2010() turns values by 2010 SOC code into values by O*NET-SOC code: the
 mean over the 2010 codes that the crosswalk links to the occupation's soc6.
@@ -88,9 +79,6 @@ EISFELDT_FILE = RAW / "estz_occscores.csv"
 OECD_FILE = RAW / "OECD_AI_Capability_Gap_Index_public_data.xlsx"
 MICROSOFT_FILE = RAW / "microsoft_soc_metrics.csv"
 OBSERVED_FILE = RAW / "anthropic_job_exposure.csv"
-BTOS_SECTORS = RAW / "Sector.xlsx"
-BTOS_SUBSECTORS = RAW / "Subsector.xlsx"
-INDUSTRY_FILE = RAW / "oews_industry_2024.xlsx"
 
 ELOUNDOU_COLUMNS = {
     "dv_rating_alpha": "exp_eloundou_gpt_alpha", "dv_rating_beta": "exp_eloundou_gpt_beta",
@@ -127,11 +115,6 @@ CLAUDE_METRICS = {
 CLAUDE_MONTHS = [f"2026-{month:02d}-01" for month in range(4, 11)]
 ROUNDING = 0.005              # half of the last digit published, in percent
 CHUNK = 1_000_000
-
-BTOS_START = "202524"         # first survey period of the current question on AI use
-BTOS_QUESTIONS = {"7": "business", "8": "employees"}
-# A sector that covers several two-digit codes is listed under the first one.
-SECTOR_CODES = {"32": "31", "33": "31", "45": "44", "49": "48"}
 
 
 # ---------------------------------------------------------------- occupation codes
@@ -244,49 +227,10 @@ def load_claude(path, area, occ):
     means = by_metric.mean().unstack()
     months = by_metric.count().unstack()["pct"]
     table = pd.DataFrame({f"exp_claude_{name}_{label}": means[metric]
-                          for metric, label in CLAUDE_METRICS.items()})
+                          for metric, label in CLAUDE_METRICS.items() if metric in means})
     table[f"months_claude_{name}"] = months
     intensity = use_intensity(rows[rows["metric_id"] == "pct"], occ)
     return table.join(intensity.add_prefix(f"exp_claude_{name}_"), how="outer")
-
-
-# ---------------------------------------------------------------- business surveys
-def btos_yes(path, question):
-    """Mean percentage of "Yes" from BTOS_START on, by industry code."""
-    d = pd.read_excel(path, sheet_name="Response Estimates", dtype=str)
-    d = d[(d["Question ID"] == question) & (d["Answer"] == "Yes")].set_index(d.columns[0])
-    periods = [c for c in d.columns if c.isdigit() and c >= BTOS_START]
-    values = d[periods].apply(lambda s: pd.to_numeric(s.str.rstrip("%"), errors="coerce"))
-    return values.mean(axis=1)
-
-
-def industry_rates(industries, question):
-    """The rate of each 3-digit industry, or of its sector if it has none."""
-    industries = pd.Series(industries, index=industries)
-    sectors = industries.str[:2].replace(SECTOR_CODES)
-    own = industries.map(btos_yes(BTOS_SUBSECTORS, question))
-    return own.fillna(sectors.map(btos_yes(BTOS_SECTORS, question)))
-
-
-def load_btos(occ):
-    jobs = pd.read_excel(INDUSTRY_FILE, dtype=str)
-    jobs = jobs[(jobs["O_GROUP"].str.lower() == "detailed") & (jobs["I_GROUP"] == "3-digit")]
-    jobs = pd.DataFrame({
-        "bls_code": jobs["OCC_CODE"].map(soc6),
-        "industry": jobs["NAICS"].str[:3],
-        "employment": pd.to_numeric(jobs["TOT_EMP"].str.replace(",", ""), errors="coerce"),
-    }).dropna()
-    total = jobs.groupby("bls_code")["employment"].sum()
-
-    table = {}
-    for question, label in BTOS_QUESTIONS.items():
-        rate = jobs["industry"].map(industry_rates(jobs["industry"].unique(), question))
-        rated = jobs[rate.notna()]
-        covered = rated.groupby("bls_code")["employment"].sum()
-        weighted = (rated["employment"] * rate[rate.notna()]).groupby(rated["bls_code"]).sum()
-        table[f"exp_btos_{label}_pct"] = weighted / covered
-        table[f"cover_btos_{label}"] = covered / total
-    return pd.DataFrame(table).reindex(occ["bls_code"]).set_axis(occ.index)
 
 
 # ---------------------------------------------------------------- the table
@@ -298,7 +242,6 @@ def join_sources(occ):
              ("observed exposure", lambda: load_observed(occ))]
     for (path, area), name in CLAUDE_FILES.items():
         steps.append((f"Claude {name}", lambda path=path, area=area: load_claude(path, area, occ)))
-    steps.append(("BTOS", lambda: load_btos(occ)))
 
     table = occ
     for label, load in steps:
@@ -310,7 +253,8 @@ def join_sources(occ):
         if source.index.duplicated().any():
             sys.exit(f"[fail] {label}: an occupation code appears more than once")
         table = table.join(source, how="left")
-        print(f"[ok] {label}: {source.index.isin(occ.index).sum()} occupations, "
+        rated = source.reindex(occ.index).notna().any(axis=1).sum()
+        print(f"[ok] {label}: {rated} occupations with a value, "
               f"{source.shape[1]} columns")
     return table.rename_axis("onet_soc")
 

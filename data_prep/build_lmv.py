@@ -7,11 +7,14 @@ Inputs: the O*NET text files Education and Training and Experience, in
 data/raw/crosswalk/
   bls_crosswalk_cps_soc.xlsx                      BLS matrix codes and their CPS codes
   2018-occupation-code-list-and-crosswalk.xlsx    Census occupation codes and their SOC codes
+  oews_industry_2024.xlsx                         OEWS, employment by occupation and
+                                                  3-digit industry, May 2024
 and in data/raw/labour market/
   oews_2024.xlsx                                  OEWS national estimates, May 2024
   bls_projections_2024.xlsx                       BLS Employment Projections, tables 1.2 and 1.10
   union_coverage_2024.xlsx                        union coverage by CPS occupation, 2024
   prestige_2012.csv                               Occupational Prestige Ratings
+  Sector.xlsx, Subsector.xlsx                     Census BTOS, response estimates
   ipums_acs.csv                                   IPUMS USA, ACS one-year samples
   ipums_cps_monthly.csv                           IPUMS CPS, basic monthly samples
   ipums_cps_asec.csv                              IPUMS CPS, ASEC samples
@@ -40,6 +43,13 @@ Joined on bls_code:
                    self-employed percentage (table 1.2). Employment is turned
                    from thousands into persons. A blank or a dash in the
                    self-employed percentage is read as 0.
+  load_btos()      percent of businesses that use AI, averaged over the
+                   industries that employ the occupation, weighted by its
+                   employment in each. btos_rates() gives the mean of the
+                   published "Yes" percentages from BTOS_START on.
+                   industry_rates() gives a 3-digit industry its own rate,
+                   else that of its sector. cover_btos is the share of the
+                   occupation's employment in industries with a rate.
 Joined on onet_soc:
   load_prestige()  the rating of the occupation's own title (own_rating()).
                    Without one, the average rating of the titles of its SOC
@@ -80,10 +90,13 @@ OUT = Path("data/prepared/labour.csv")
 BLS_CROSSWALK = CROSSWALKS / "bls_crosswalk_cps_soc.xlsx"
 CENSUS_CODES = CROSSWALKS / "2018-occupation-code-list-and-crosswalk.xlsx"
 CENSUS_SHEET = 1              # position of the 2018 code list in the workbook
+INDUSTRY_FILE = CROSSWALKS / "oews_industry_2024.xlsx"
 OEWS_FILE = RAW / "oews_2024.xlsx"
 UNION_FILE = RAW / "union_coverage_2024.xlsx"
 PRESTIGE_FILE = RAW / "prestige_2012.csv"
 BLS_FILE = RAW / "bls_projections_2024.xlsx"
+BTOS_SECTORS = RAW / "Sector.xlsx"
+BTOS_SUBSECTORS = RAW / "Subsector.xlsx"
 ACS_FILE = RAW / "ipums_acs.csv"
 CPS_FILE = RAW / "ipums_cps_monthly.csv"
 ASEC_FILE = RAW / "ipums_cps_asec.csv"
@@ -112,6 +125,11 @@ RATED_IN_PARTS = {
     "Door-to-Door Sales Worker": "41-9091", "Street Vendor": "41-9091",
     "Convenience and/or Newsstand Vender": "41-9091",
 }
+
+BTOS_QUESTION = "7"           # whether the business uses AI
+BTOS_START = "202524"         # first survey period of the current question
+# A sector that covers several two-digit codes is listed under the first one.
+SECTOR_CODES = {"32": "31", "33": "31", "45": "44", "49": "48"}
 
 ACS_YEARS = [2022, 2023]
 CPS_YEARS = [2023, 2024, 2025]
@@ -276,6 +294,41 @@ def load_bls():
     return rates.merge(jobs, on="bls_code", how="outer")
 
 
+def btos_rates(path):
+    """Mean percentage of "Yes" from BTOS_START on, by industry code."""
+    d = pd.read_excel(path, sheet_name="Response Estimates", dtype=str)
+    d = d[(d["Question ID"] == BTOS_QUESTION) & (d["Answer"] == "Yes")].set_index(d.columns[0])
+    periods = [c for c in d.columns if c.isdigit() and c >= BTOS_START]
+    values = d[periods].apply(lambda s: pd.to_numeric(s.str.rstrip("%"), errors="coerce"))
+    return values.mean(axis=1)
+
+
+def industry_rates(industries):
+    """The rate of each 3-digit industry, or of its sector if it has none."""
+    industries = pd.Series(industries, index=industries)
+    sectors = industries.str[:2].replace(SECTOR_CODES)
+    own = industries.map(btos_rates(BTOS_SUBSECTORS))
+    return own.fillna(sectors.map(btos_rates(BTOS_SECTORS)))
+
+
+def load_btos():
+    d = pd.read_excel(INDUSTRY_FILE, dtype=str)
+    d = d[(d["O_GROUP"].str.lower() == "detailed") & (d["I_GROUP"] == "3-digit")]
+    jobs = pd.DataFrame({
+        "bls_code": d["OCC_CODE"].map(soc6),
+        "industry": d["NAICS"].str[:3],
+        "employment": pd.to_numeric(d["TOT_EMP"].str.replace(",", ""), errors="coerce"),
+    }).dropna()
+    total = jobs.groupby("bls_code")["employment"].sum()
+
+    jobs["rate"] = jobs["industry"].map(industry_rates(jobs["industry"].unique()))
+    rated = jobs.dropna(subset=["rate"])
+    covered = rated.groupby("bls_code")["employment"].sum()
+    weighted = (rated["employment"] * rated["rate"]).groupby(rated["bls_code"]).sum()
+    return pd.DataFrame({"ext_btos_business_pct": weighted / covered,
+                         "cover_btos": covered / total}).rename_axis("bls_code").reset_index()
+
+
 # ---------------------------------------------------------------- survey records
 def acs_flags(d):
     """Age band, sex, and race and origin of each person, one column per group."""
@@ -367,7 +420,8 @@ def join_external(table):
     steps = (("OEWS", "bls_code", load_oews),
              ("union coverage", "census_code", load_union),
              ("prestige", "onet_soc", load_prestige),
-             ("employment projections", "bls_code", load_bls))
+             ("employment projections", "bls_code", load_bls),
+             ("BTOS", "bls_code", load_btos))
     for label, key, load in steps:
         source = load()
         table = table.merge(source, on=key, how="left")
