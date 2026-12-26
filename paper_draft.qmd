@@ -369,247 +369,46 @@ The final matrix, of 910 occupations, is as follows.
 
 ### 4.3 The labour-market variables
 
-The Content Model already has a place for the labour market. Its third part,
-the **Market** — labour market information and occupational outlook — sits beside
-the worker and job descriptors of Section 4.1, which is O\*NET's own statement
-that where an occupation stands in the labour market belongs to the description
-of it. What that part does not have is data of its own. The downloadable
-database distributes no file for it. O\*NET OnLine fills it at display time from
-the Bureau of Labor Statistics, under the line "Source: Bureau of Labor
-Statistics 2025 wage data and 2024–2034 employment projections", and shows
-four national figures: a median wage, an employment count, a growth rate
-reported as a band, and a count of projected openings.
+### 4.3 The labour-market variables
 
-Going to those sources directly is therefore not a departure from O\*NET's
-scheme but the same numbers at the resolution the question needs. A median wage
-cannot say whether pay within an occupation is tightly or widely spread. A
-single growth band cannot separate workers who leave the labour force from
-workers who move to another occupation, and Section 5.6 turns on that
-distinction.
+For AI to replace the workers in an occupation, three things must hold. First, AI must be able to do the work. The occupational features of Sections 4.1 and 4.2 help us analyse this step. Second, the replacement must be profitable, which means producing the same output at a lower cost [17, 29]. Third, it must be feasible in practice. Many decisions that make economic sense are never carried out, because of laws, formal rules, habit or public resistance [18].
 
-Each variable is taken in turn — why it might bear on whether a technically
-feasible substitution is carried out, where the numbers come from, whether their
-coding lines up with O\*NET's, and what is missing from them.
+This section presents the variables that may bear on the last two steps, with their sources, how well they match O\*NET's occupation codes, and how missing values are handled.
 
-**Education, training and experience** *(O\*NET, Worker and Experience
-Requirements, incumbents or occupation experts).* This is the one variable here
-that O\*NET itself collects: for each occupation, the share of respondents
-reporting each ordinal level of required education, prior related work
-experience, on-site or in-plant training and on-the-job training. It sits in
-this section rather than in Section 4.1 because, in our reading, it does not
-describe the work but what holders of the job have — which is where
-credentialing and licensing enter the data. Entry thresholds are institutional
-rather than technical and can hold even where the work is substitutable, and a
-licensed occupation with a substitutable task profile is exactly the case the
-paper wants to be able to see. Section 5.6 supplies the empirical half of the
-argument: what preparation an occupation demands is not recoverable from what
-the work requires. Because the block is O\*NET's own, no join is needed. Since
-release 30.3 it is published as two files, Education and Training and
-Experience.
+Our theory and the literature suggest which labour-market variables to look at. Wages, employment size and firm size affect whether substitution pays. Licences, unions and prestige affect whether it is feasible in practice. Age, sex, education and mobility may shape who is affected. O\*NET holds only education, training and experience. Wages, employment size and mobility come from the Bureau of Labor Statistics (BLS), whose occupation codes are close to the SOC. Most of the rest come from two household surveys, the Current Population Survey (CPS) and the American Community Survey (ACS). Their codes differ more from the SOC. They can be converted, but some occupations then receive the same value.
 
-The education scale needs one further step. Release 31.0 publishes required
-education on two scales: RL, the scale of earlier releases, for 758 of the
-occupations analysed, and RQ for the other 143, never both for one occupation.
-RQ appears only among occupations whose education data were collected for this
-release, and its category labels are the response options of the Education and
-Training questionnaire as revised in February 2025. Its 12 categories match
-RL's in number and order. Of these, 10 are worded identically and 2 are reworded, First
-Professional Degree becoming Doctor's Degree, Professional Practice (such as a
-J.D. or an M.D.), and Doctoral Degree becoming Doctor's Degree,
-Research/Scholarship (such as a Ph.D.). We merge the two scales category by
-category into one. The evidence that this is safe comes from the 121
-occupations that were on RL in release 30.2 and are on RQ in 31.0. Their mean
-education level moves by −0.08 of a category, with a standard error of 0.07,
-and their distributions move no further than the training and experience
-distributions of the same occupations, which stayed on unchanged scales: a
-median distance of 0.29 against 0.35. One change is systematic. The share in
-category 10 falls from 1.4 percent to zero once the category is described as a
-doctorate rather than a first professional degree; post-secondary certificates
-and some college courses also lose about two percentage points each, at about
-two standard errors. We record these rather than correct for them.
+The wage comes first, because it is the cost that a firm saves when it replaces a worker. The higher the wage, the more tasks are worth automating, and the incentive is strongest where pay exceeds what workers could earn elsewhere (Acemoglu and Restrepo, forthcoming). The typical wage is not enough, however. When pay varies widely within an occupation, the same system may be cheaper than its best-paid workers and dearer than its lowest-paid. We therefore take the mean and all five published percentiles of annual pay from the Occupational Employment and Wage Statistics (OEWS) for May 2024. The analysis uses the median and the ratio of the 90th to the 10th percentile, which between them hold almost all the information in the five percentiles. OEWS does not publish pay above \$239,200, so we enter that figure for the 94 values at or above it. For four performing occupations it publishes only hourly pay, which we multiply by a full-time year of 2,080 hours, as OEWS does elsewhere.
 
-Of the 910 occupations, 9 have no rows in either file: 333 cells, absent as a
-whole block rather than scattered. They are the 9 whose descriptor ratings are
-still provisional analyst ratings, which come without the respondent
-distributions this block reports. No cell is missing anywhere else. Two further
-items in these files, the importance of a job-related professional certification
-and of an apprenticeship, are published for only 683 of the 910 occupations and
-are not used.
+Education matters because it may mark how far automation reaches. Earlier automation fell mainly on routine work and on workers with less education (Autor and Dorn, 2013; Haapanala et al., 2023). AI can also do work that is not routine, so the line may move up, perhaps as far as occupations that do not require a doctorate. Nobody yet knows where it will stop. An average level of education would hide this, so we need the share of each occupation at every level. Educational requirements can also protect an occupation, because they limit who may enter it (Weeden, 2002). O\*NET reports these shares for required education, related work experience and two kinds of training. Release 31.0 introduced a revised education scale for some occupations. Its 12 levels match those of the old scale one to one, so we merge the two.
 
-**Wages.** The wage is the price of the labour a substitution would replace,
-and so sets the return to replacing it; the spread of wages within an occupation
-indicates whether the code holds one job or several, which bears on whether an
-occupation-level substitution measure means anything for the people in it. We
-take the national May 2024 Occupational Employment and Wage Statistics: mean,
-median and the 10th, 25th, 75th and 90th percentiles of
-annual pay. OEWS keys on the six-digit SOC, which maps one to one onto
-O\*NET-SOC codes once the decimal extension is truncated, so the join loses no
-information; where several O\*NET variants share a six-digit code — the
-specialisms under Physicians, for instance — each variant receives the same
-value, which is a property of the published data rather than of our handling.
-Coverage is 96.2 percent at the 10th percentile and falls to 90.5 percent at
-the 90th, and the two causes of that gap are different in kind.
+Firm size bears on whether AI pays. A system has large fixed costs, and a large firm can spread them over more work, so AI use has been concentrated in large firms (Svanberg et al., 2024 [WP]; McElheran et al., 2024). We take the share of each occupation's employees in firms of different sizes from the CPS annual supplement, for jobs held in 2021–2025. Employment matters for a similar reason, since a system that serves a large occupation can be shared among many users. We take employment in 2024 and the self-employed share from the BLS projections. In self-employment no employer decides to replace the worker, so substitution would have to work through lost customers instead.
 
-OEWS has no annual wage figure of any kind for 35 occupations. They do not look
-like a random 35: they arrive in families — the three buyers and
-purchasing agents codes, the two appraisers codes, the two counsellor codes, two
-special education teacher codes, the six clinical laboratory technologist and
-technician codes, home health aides with personal care aides, the two teaching
-assistant codes, tour guides with travel guides, three assembler codes, three
-first-line supervisor codes — which is the signature of OEWS publishing at a
-broader SOC line than the one O\*NET rates. Four of the 35 are different
-again: actors, dancers, musicians and singers, and disc jockeys outside radio
-have an OEWS employment figure but no annual wage, work in those occupations
-being too irregular for an annual figure to be published.
+These variables suggest where adoption should pay. To see where it has already happened, we add the share of businesses that use AI, from the Census Bureau's Business Trends and Outlook Survey since November 2025. The survey reports industries, so each occupation receives the average of the industries that employ it, weighted by its employment in each. The result describes the industries around an occupation and cannot show whether its own workers use AI.
 
-The second cause is top-coding, and it runs the other way: the occupation is in
-OEWS and the value is suppressed because it exceeds the cap OEWS places on
-annual wages, \$239,200. The suppression is nested and tells its own story about
-the top of the distribution. The 90th percentile is suppressed for
-51 occupations — chief executives, most managerial codes, lawyers,
-physicists, airline and commercial pilots, the dental and physician
-specialisms; the 75th for 25, by which point the managers are
-down to the two chief executive codes and almost everything left is medicine;
-and the median for 18, all of them physician or dental specialisms, where
-more than half of all holders earn above the cap. Missingness of this kind
-carries information: it states that the true value lies above \$239,200.
+Licences and unions bear most directly on the third condition. A licence reserves tasks for qualified people by law, and the same law may keep out machines. From the CPS for 2023–2025 we take the share of workers who hold a licence or certificate, the share whose credential is issued by government, and the share whose job requires one. Unions may act in both directions. By raising wages they make automation pay in more tasks, but they can also bargain over how it is introduced. In Germany, plants in areas with stronger unions kept more of their incumbent workers as robots spread (Dauth et al., 2021). Across 28 countries, however, stronger unions went with a wider gap between older workers, who gained industrial jobs, and young workers, who lost them (Haapanala et al., 2023). We use the share of workers covered by a union contract in 2024, which is also estimated from the CPS.
 
-**Employment.** Employment is the scale of any displacement, and it is also a
-control: a substitution measure that correlates with occupation size may be
-measuring size. It comes from the same OEWS release and joins the same way.
-No employment figure is available for 31 occupations, and they are the same
-occupations that have no wage, less the four — actors, dancers, musicians and
-singers, and disc jockeys — for which OEWS reports employment but not annual
-pay.
+We add occupational prestige on a conjecture of our own. A respected occupation may have more bargaining power, and the public may be less willing to see it handed to a machine. The scores come from a survey that rated the titles used in O\*NET (Hughes et al., 2024). Of the 910 occupations, 845 have a rating of their own, and the other 65 take the average of the rated titles under the same code.
 
-**Union coverage.** A collective agreement can constrain what an employer may
-do with a technology irrespective of what the technology can do, which makes
-union coverage the clearest case of an institution standing between technical
-feasibility and observed displacement. We take the share of employed workers
-covered by a union contract from the 2024 Current Population Survey. This is the
-one variable whose coding does not line up. The CPS occupational classification
-is coarser than the SOC: roughly 450 distinct CPS classes back the 880 O\*NET
-occupations that can be matched, so the value is broadcast, and groups of
-occupations share a coverage rate. Broadcasting does not bias the value, but it
-attenuates any correlation the variable takes part in, and it means the number
-should not be read as a statement about the unionisation of a single
-occupation. The join runs through the BLS National Employment Matrix crosswalk.
-The crosswalk leaves 30 occupations unmatched, so coverage is 96.7 percent;
-they are the same 30 that are absent from the projections tables below.
+The remaining variables concern how substitution would unfold and whom it would reach. Displacement need not take the form of layoffs, since firms can also reassign workers or hire fewer new ones (Acemoglu and Restrepo, 2022). An occupation that many people leave each year can therefore shrink without dismissals. We take from the BLS projections the rate at which workers leave the labour force and the rate at which they move to another occupation. BLS estimates both with a model that includes workers' age, sex and education, so they are not independent of the variables that follow.
 
-**Occupational prestige.** Social standing may protect an occupation
-independently of its technical content. We take the Occupational Prestige Ratings project.
-Several rated job titles can fall under one six-digit SOC, and where they do the
-ratings are averaged. Of the 910, 54 are unrated, almost all of them
-detailed management titles the project did not cover; coverage is 94.1 percent.
+Age matters because young workers seem to be affected first. In occupations exposed to AI, employment of workers aged 22–25 has fallen behind that of their peers elsewhere, mainly because fewer are hired, while experienced workers show no such gap (Brynjolfsson et al., 2026 [WP]). Declining occupations also grew older in the computer era (Autor and Dorn, 2009). We keep ages 22–25 as a separate band among eight. The literature gives us no reason why sex or race should itself make substitution more or less likely, but both show who would bear it. The most exposed workers are more often women (Massenkoff and McCrory, 2026 [WP]), and when telephone exchanges were mechanised, the women who had operated them bore the loss (Feigenbaum and Gross, 2024). Age, sex and race come from the ACS for 2022–2023, whose sample is much larger than that of the CPS.
 
-**Separation rates.** How readily workers leave an occupation says how far it
-can shed labour without dismissals, which is where displacement has in practice
-been observed first, and the two ways of leaving are not the same event. We take
-both from table 1.10 of the BLS Employment Projections: the labour-force exit
-rate, the projected annual share of workers who leave employment altogether, and
-the occupational transfer rate, the share who move to a different occupation.
-The table keys on the six-digit SOC. It lacks 30 occupations;
-coverage is 96.7 percent for both.
+Few values are missing. Nine occupations have no data on education, training and experience, fishing and hunting workers have no wage, and eight occupations, most of them in government, have no figure for business use of AI. These gaps come to 365 cells, less than 0.6 percent of the table. We fill them with the column median and leave the filled values out of the regressions in Section 5.6. None of the variables in this section enters the decomposition, so none of them can shape the axes.
 
-**Self-employment.** Where the work is done by the self-employed there is no
-employer to make the substitution decision, so the mechanism by which a
-technology displaces labour is different in kind rather than weaker. We take the
-self-employed share from table 1.2 of the same projections release, on the same
-six-digit key. Blanks in that table denote negligible self-employment rather
-than an unmeasured quantity, and are read as zero. The same 30 occupations
-are absent from this table altogether, and are also set to zero; for them this
-is an assumption rather than a reading of the source.
-
-Three further variables are published in the same sources and are not carried
-into the analysis, for reasons that are worth recording because two of them are
-about redundancy rather than quality. **Occupational openings** correlates 0.89
-with employment, so the two are close to one measurement of occupation size;
-Section 5.6 is where questions of that kind are settled, and admitting both
-there would give size two votes in a regression that has one variable per
-mechanism. **Typical education needed for entry**, the BLS categorical
-threshold, is recoverable from the ETE distributions at R² = 0.82, and the ETE
-distributions are the finer instrument. **Work experience needed** is populated
-for only about one occupation in eight and cannot support an analysis at all.
-Projections of employment growth to 2034 are excluded on a different ground:
-a forecast of an occupation's growth may already embed a judgement about
-automation, so relating it to a structure intended to inform such judgements
-would be circular.
-<!-- TODO (31.0): the 0.89 (openings vs employment) and R2 = 0.82 (typical
-education from ETE) were computed on the release 30.2 set. Neither openings nor
-typical education is carried into master_31_0.csv, so they need the BLS
-projections file; recompute on the 910 occupations. -->
-
-The sources were collected at different dates, and the analysis treats them as
-one period. Wages and employment are from May 2024, union coverage from the 2024
-CPS, the separation rates are projected annual averages for 2024–34, and the
-prestige survey is earlier still — while O\*NET itself revises its blocks on a
-rolling schedule, so that different occupations carry different vintages within
-the feature matrix as well. This is an approximation, and it is the kind a
-cross-sectional design cannot avoid.
-
-**Imputation.** Because the causes of the gaps differ, the treatment differs,
-and all of it happens in one script so that every analysis reads the same
-numbers. Where a high wage percentile is missing while a lower one is present,
-the occupation is in OEWS and the value has been suppressed above the cap; it is
-filled at the cap, \$239,200. Filling it at the column median would place a
-surgeon below their own 10th percentile, which is not a conservative choice but
-an incorrect one. This fills 94 cells. Where every wage
-percentile is missing the occupation has no anchor, and the six cells take the
-column median: 210 cells across the 35 occupations. The three wage
-ratios are then recomputed from the filled levels rather than filled directly,
-which keeps them consistent with the levels and no less than one.
-Self-employment is set to zero as described above. Everything else — the unrated
-prestige scores, the missing union coverage and separation rates, the 9 ETE
-rows — takes the column median.
-
-Three considerations bound the risk this introduces. The variables carrying most
-of the imputation, the wage percentiles, are compressed to two summary columns
-before they are used, so the imputed cells are diluted before they reach any
-estimate. None of these variables enters the decomposition at all, so no
-imputation decision can be producing the axes. And the imputation is confined to
-one step rather than repeated in each script. What it cannot be defended against
-is a systematic difference between the occupations a source omits and those it
-covers: the median fill assumes absence is uninformative, and for the
-35 occupations with no OEWS wage we have no evidence either way.
-
-Standardisation is deliberately not applied at this stage. The ridge regressions
-of Section 5.6 fit their scaler within training folds only, and storing
-standardised values would carry test-fold information into the training set.
-
-**Transformations.** Three are applied before any variable in this section is
-used. Employment spans several orders of magnitude, with a maximum 67
-times its median, and enters as a logarithm. Wages enter as two summaries rather
-than nine percentiles — the log of the median as a level, the 90th-to-10th
-ratio as a dispersion — because nine near-collinear measurements of one quantity
-would otherwise give that quantity nine votes against one for every other
-variable. And the highest category of each education, training and experience
-scale is dropped, because the categories of a scale sum to 100 and one is
-therefore linearly determined by the others; this removes an exact collinearity
-and takes the block from 41 columns to 37.
-
-::: {.lm-table}
-
-| variable | why it might bear on substitution | source | what the coding does | coverage and treatment |
+| variable | condition it bears on | source | period | matched by |
 |---|---|---|---|---|
-| education, training and experience | entry thresholds are institutional, not technical, and can hold where the work is substitutable | O\*NET 31.0, Education and Training and Experience | already on O\*NET-SOC; no join; the RL and RQ education scales merged category by category | 9 occupations absent as a whole block (333 cells) → column median; highest category of each scale dropped, 41 → 37 columns |
-| wage level and dispersion | the price of the labour sets the return to replacing it; spread says whether the code holds one job or several | OEWS national, May 2024 | exact on the six-digit SOC; O\*NET variants of one code share a value | 90.5–96.2% by percentile; 94 top-coded cells → the \$239,200 cap, 210 whole-row cells → column median; enters as log median and p90/p10 |
-| employment | the scale of any displacement, and a control against measuring occupation size | OEWS national, May 2024 | exact on the six-digit SOC | 96.6%; column median, then logged |
-| union coverage | a collective agreement constrains what an employer may do irrespective of what is possible | CPS 2024, via the BLS National Employment Matrix crosswalk | broadcast: ~450 CPS classes to 880 occupations | 96.7%, at reduced resolution; column median; attenuates any correlation it enters |
-| occupational prestige | status may protect an occupation independently of its content; also a check on whether an axis is a status measure | Occupational Prestige Ratings project | averaged where several rated titles share one SOC | 94.1%; column median |
-| labour-force exit rate; occupational transfer rate | how readily an occupation sheds labour without dismissals, and whether leavers exit or move | BLS Employment Projections, table 1.10 | exact on the six-digit SOC | 96.7%; column median |
-| self-employment share | no employer to make the substitution decision, so the mechanism differs | BLS Employment Projections, table 1.2 | exact on the six-digit SOC | 96.7%; blanks mean negligible and the 30 absent occupations are assumed so, both set to zero |
+| wage level and dispersion | cost | OEWS | May 2024 | BLS code |
+| education, training and experience | capability, institutions | O\*NET 31.0 | 2026 release | O\*NET code |
+| firm size | cost | CPS annual supplement | 2021–2025 | survey code |
+| employment, self-employed share | cost, who decides | BLS projections | 2024 | BLS code |
+| business use of AI | adoption so far | Census BTOS | from November 2025 | industry, then BLS code |
+| licences and certificates | institutions | CPS | 2023–2025 | survey code |
+| union coverage | cost, institutions | CPS, via unionstats.com | 2024 | survey code |
+| occupational prestige | institutions (our conjecture) | Hughes et al. (2024) | published 2024 | O\*NET title |
+| exit and transfer rates | how it unfolds | BLS projections | 2024–2034 | BLS code |
+| age, sex and race | whom it reaches | ACS | 2022–2023 | survey code |
 
 : The labour-market variables {#tbl-labour-market}
-
-:::
-
-None of these variables enters the decomposition. They are the subject of
-Section 5.6, which asks how much of each the feature data can predict, and which
-explains there why that question is put to a regression rather than to a
-decomposition.
-
-
 ## 5 Analysis and results
 
 ### 5.1 Standardisation
