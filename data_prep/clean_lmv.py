@@ -14,10 +14,10 @@ marks the columns dropped from each set of shares that sums to the whole: the
 highest category of each education, training and experience scale, and the age,
 race and firm-size groups in SHARES_DROPPED.
 
-fill_gaps() gives every missing cell its column median, first in the wage
-columns (WAGE_LEVELS). It then adds the three wage ratios, the log of
-employment (log1p), the log of the median wage, and the p90/p10 ratio under
-the name ext_wage_disp_p90p10.
+fill_gaps() gives every missing cell the mean of its column over the
+occupations in the same SOC major group (major_group()). add_derived() then
+adds the three wage ratios, the log of employment (log1p), the log of the
+median wage, and the p90/p10 ratio under the name ext_wage_disp_p90p10.
 
 The codes (CODE_COLUMNS) and the numbers of survey records (prefixes n_ and
 neff_) are carried over unchanged.
@@ -38,8 +38,6 @@ ID_COLUMNS = ["onet_soc", "title"]
 CODE_COLUMNS = ["soc6", "bls_code", "census_code"]
 ETE_PREFIXES = ["ete_rl", "ete_rw", "ete_pt", "ete_oj"]
 SHARES_DROPPED = ["ext_age_16_18_share", "ext_race_white_share", "ext_firm_500_999_share"]
-WAGE_LEVELS = ["ext_wage_median", "ext_wage_mean", "ext_wage_p10",
-               "ext_wage_p25", "ext_wage_p75", "ext_wage_p90"]
 
 
 def columns_with(df, prefix):
@@ -83,11 +81,26 @@ def is_redundant(df, col):
     return category(col) == max(category(c) for c in columns_with(df, prefix + "__"))
 
 
+def major_group(codes):
+    """The SOC major group of each code: its first two digits."""
+    return codes.str[:2]
+
+
 def fill_gaps(df, variables):
-    """Column medians for the missing cells, and the variables built on filled wages."""
+    """Fill each missing cell with the mean of its SOC major group."""
     filled = int(df[variables].isna().sum().sum())
-    df[WAGE_LEVELS] = df[WAGE_LEVELS].fillna(df[WAGE_LEVELS].median())
-    df = df.assign(
+    means = df[variables].groupby(major_group(df["onet_soc"])).transform("mean")
+    df[variables] = df[variables].fillna(means)
+    remaining = int(df[variables].isna().sum().sum())
+    if remaining:
+        sys.exit(f"[fail] gaps: {remaining} cells still missing after the fill")
+    print(f"[ok] gaps: filled {filled} cells with major-group means")
+    return df
+
+
+def add_derived(df):
+    """Add the wage ratios and the log columns."""
+    return df.assign(
         ext_wage_p90p10=df["ext_wage_p90"] / df["ext_wage_p10"],
         ext_wage_p90p50=df["ext_wage_p90"] / df["ext_wage_median"],
         ext_wage_p50p10=df["ext_wage_median"] / df["ext_wage_p10"],
@@ -95,13 +108,6 @@ def fill_gaps(df, variables):
         ext_wage_level_log=np.log(df["ext_wage_median"]),
         ext_wage_disp_p90p10=df["ext_wage_p90"] / df["ext_wage_p10"],
     )
-    values = columns_with(df, "ete_") + columns_with(df, "ext_")
-    df[values] = df[values].fillna(df[values].median())
-    remaining = int(df[values].isna().sum().sum())
-    if remaining:
-        sys.exit(f"[fail] gaps: {remaining} cells still missing after median fill")
-    print(f"[ok] gaps: filled {filled} cells with column medians")
-    return df
 
 
 def clean(df):
@@ -114,7 +120,7 @@ def clean(df):
 
     df = df[ID_COLUMNS + CODE_COLUMNS + variables + counts].copy()
     df[variables] = df[variables].apply(pd.to_numeric, errors="coerce")
-    return fill_gaps(df.copy(), variables)
+    return add_derived(fill_gaps(df, variables))
 
 
 def main():

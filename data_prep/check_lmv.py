@@ -53,7 +53,8 @@ OUT = Path("output/check_lmv")
 # survey -> prefixes of the shares computed from it
 SURVEY_SHARES = {"acs": ("ext_age_", "ext_female_", "ext_race_"),
                  "cps": ("ext_credential_",),
-                 "asec": ("ext_firm_",)}
+                 "asec": ("ext_firm_",),
+                 "asec_class": ("ext_self_employed_",)}
 SAMPLE_SIZES = [1, 30, 50, 100, 200]
 SHARE_SETS = ["ext_age_", "ext_race_", "ext_firm_"]
 WAGE_QUANTILES = ["ext_wage_p10", "ext_wage_p25", "ext_wage_median", "ext_wage_p75", "ext_wage_p90"]

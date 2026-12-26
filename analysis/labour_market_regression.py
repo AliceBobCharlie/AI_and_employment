@@ -64,7 +64,6 @@ LABOUR = {
     "ext_sep_exit_rate": ["ext_sep_exit_rate"],
     "ext_sep_transfer_rate": ["ext_sep_transfer_rate"],
     "ext_union_cov_pct": ["ext_union_cov_pct"],
-    "ext_self_employed_pct": ["ext_self_employed_pct"],
     "ext_employment_log": ["ext_employment"],
 }
 
@@ -74,7 +73,7 @@ TARGETS = {
     "ext_sep_exit_rate": "labour-force exit rate",
     "ext_sep_transfer_rate": "occupational transfer rate",
     "ext_union_cov_pct": "union coverage",
-    "ext_self_employed_pct": "self-employment share",
+    "ext_self_employed_share": "self-employment share",
     "ext_employment_log": "log employment",
     "ext_wage_disp_p90p10": "wage dispersion, p90/p10",
     "ext_age_19_21_share": "share aged 19-21",
@@ -93,8 +92,8 @@ TARGETS = {
     "ext_credential_government_share": "share with a government-issued credential",
     "ext_credential_required_share": "share with a credential required for the job",
     "ext_firm_under_10_share": "share in firms under 10 employees",
-    "ext_firm_10_24_share": "share in firms of 10-24",
-    "ext_firm_25_99_share": "share in firms of 25-99",
+    "ext_firm_10_49_share": "share in firms of 10-49",
+    "ext_firm_50_99_share": "share in firms of 50-99",
     "ext_firm_100_499_share": "share in firms of 100-499",
     "ext_firm_1000_up_share": "share in firms of 1,000 and over",
     "ext_btos_business_pct": "AI use by businesses in the occupation's industries",
@@ -168,7 +167,7 @@ def descriptives(clean, raw):
             ("employment: occupations above one million", int((emp > 1e6).sum())),
             ("employment: those occupations", "; ".join(title[emp[emp > 1e6].index]))]
 
-    se = raw["ext_self_employed_pct"].dropna()
+    se = raw["ext_self_employed_share"].dropna() * 100
     top = se.sort_values(ascending=False).head(8)
     out += [("self-employment: occupations with a figure", len(se)),
             ("self-employment: median %", se.median()),
@@ -177,9 +176,9 @@ def descriptives(clean, raw):
             ("self-employment: highest eight",
              "; ".join(f"{title[i]} {v:.1f}" for i, v in top.items())),
             ("self-employment: corr with log employment",
-             clean["ext_self_employed_pct"].corr(clean["ext_employment_log"])),
+             clean["ext_self_employed_share"].corr(clean["ext_employment_log"])),
             ("self-employment: corr with log median wage",
-             clean["ext_self_employed_pct"].corr(clean["ext_wage_level_log"]))]
+             clean["ext_self_employed_share"].corr(clean["ext_wage_level_log"]))]
 
     un = raw["ext_union_cov_pct"].dropna() * 100     # stored as a share
     out += [("union: occupations with a figure", len(un)),

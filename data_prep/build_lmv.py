@@ -39,10 +39,8 @@ Joined on bls_code:
                    pay is missing, it is hourly pay times FULL_YEAR_HOURS,
                    rounded to 10 dollars ("#" is read as OEWS_HOURLY_CAP).
   load_bls()       labour-force exit and occupational transfer rates (table
-                   1.10); employment in 2024, self-employed included, and the
-                   self-employed percentage (table 1.2). Employment is turned
-                   from thousands into persons. A blank or a dash in the
-                   self-employed percentage is read as 0.
+                   1.10); employment in 2024, self-employed included (table
+                   1.2), turned from thousands into persons.
   load_btos()      percent of businesses that use AI, averaged over the
                    industries that employ the occupation, weighted by its
                    employment in each. btos_rates() gives the mean of the
@@ -68,6 +66,10 @@ Joined on census_code:
            employed people aged 16 or over in interviews 1 and 5, CPS_YEARS
     asec   employer size in the categories of FIRM_SIZES (firm_flags()); wage
            and salary workers in last year's longest job, ASEC_YEARS
+    asec_class
+           the self-employed, incorporated or not (class_flags()); wage and
+           salary workers and the self-employed in last year's longest job,
+           ASEC_YEARS
   For each survey, n_<survey> is the number of records behind the shares and
   neff_<survey> the effective number, (sum of weights)^2 / sum of squared
   weights.
@@ -139,7 +141,11 @@ CHUNK = 500_000
 WORKING_AGES = range(16, 121)
 AGE_BANDS = {"16_18": (16, 18), "19_21": (19, 21), "22_25": (22, 25), "26_34": (26, 34),
              "35_44": (35, 44), "45_54": (45, 54), "55_64": (55, 64), "65_up": (65, 120)}
-FIRM_SIZES = {"under_10": 1, "10_24": 2, "25_99": 5, "100_499": 7, "500_999": 8, "1000_up": 9}
+# FIRMSIZE codes, with the size classes of the ASEC questionnaire.
+FIRM_SIZES = {"under_10": 1, "10_49": 2, "50_99": 5, "100_499": 7, "500_999": 8, "1000_up": 9}
+# CLASSWLY codes.
+SELF_EMPLOYED = [13, 14]                        # not incorporated, incorporated
+WAGE_AND_SALARY = [22, 25, 27, 28]              # private, federal, state, local
 
 
 # ---------------------------------------------------------------- occupation codes
@@ -283,13 +289,10 @@ def load_bls():
         "ext_sep_transfer_rate": pd.to_numeric(t110[find(t110, "transfer", "rate")], errors="coerce"),
     }).drop_duplicates("bls_code")
 
-    # In the self-employed column a blank or a dash is the published value 'negligible'.
     t12 = read_line_items("Table 1.2")
-    cell = t12[find(t12, "self employed")].astype(str).str.strip()
     jobs = pd.DataFrame({
         "bls_code": t12["bls_code"],
         "ext_employment": (pd.to_numeric(t12["Employment, 2024"], errors="coerce") * 1000).round(),
-        "ext_self_employed_pct": pd.to_numeric(cell.mask(cell == "—", "0"), errors="coerce").fillna(0),
     }).drop_duplicates("bls_code")
     return rates.merge(jobs, on="bls_code", how="outer")
 
@@ -354,6 +357,10 @@ def firm_flags(d):
     return {f"ext_firm_{name}_share": d["FIRMSIZE"] == code for name, code in FIRM_SIZES.items()}
 
 
+def class_flags(d):
+    return {"ext_self_employed_share": d["CLASSWLY"].isin(SELF_EMPLOYED)}
+
+
 # survey -> file, occupation column, weight, rows kept, columns behind the
 # shares, and the function that turns them into groups
 SURVEYS = {
@@ -364,8 +371,11 @@ SURVEYS = {
             {"YEAR": CPS_YEARS, "EMPSTAT": [10, 12], "MISH": [1, 5], "AGE": WORKING_AGES},
             ["PROFCERT", "STATECERT", "JOBCERT"], credential_flags),
     "asec": (ASEC_FILE, "OCCLY", "ASECWT",
-             {"YEAR": ASEC_YEARS, "CLASSWLY": [22, 25, 27, 28]},
+             {"YEAR": ASEC_YEARS, "CLASSWLY": WAGE_AND_SALARY},
              ["FIRMSIZE"], firm_flags),
+    "asec_class": (ASEC_FILE, "OCCLY", "ASECWT",
+                   {"YEAR": ASEC_YEARS, "CLASSWLY": WAGE_AND_SALARY + SELF_EMPLOYED},
+                   ["CLASSWLY"], class_flags),
 }
 
 
