@@ -76,7 +76,6 @@ TARGETS = {
     "ext_firm_50_99_share": "share in firms of 50-99",
     "ext_firm_100_499_share": "share in firms of 100-499",
     "ext_firm_1000_up_share": "share in firms of 1,000 and over",
-    "ext_btos_business_pct": "AI use by businesses in the occupation's industries",
 }
 
 
