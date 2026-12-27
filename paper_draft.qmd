@@ -52,7 +52,7 @@ The result is a six-dimensional description of occupational structure, with four
 
 ## 2 Method
 
-The most direct way to identify the factors governing whether AI can substitute for human labour in an occupation would be to measure AI performance on tasks representative of that occupation, and to combine those measurements with data on the occupation itself. The most advanced work of this kind is GDPval (Patwardhan et al., 2025), in which practitioners drawn from the occupations concerned both set the tasks and graded the results.
+The most direct way to identify the factors governing whether AI can substitute for human labour in an occupation would be to measure AI performance on tasks representative of that occupation, and to combine those measurements with data on the occupation itself. The most advanced work of this kind is GDPval [1], in which practitioners drawn from the occupations concerned both set the tasks and graded the results.
 
 Where such measurement is not available, two practices are common. One is to score AI performance directly on a rating scale; the other is to ask a generative model which tasks it could perform. Both yield occupation-level numbers at low cost, but neither produces a quantity that can readily be verified against an external standard, and results of this kind have been shown to vary with the model performing the rating and with the phrasing of the prompt. We have neither the resources to commission expert assessment on the scale GDPval required, nor any wish to introduce judgements of our own in its place.
 
@@ -94,23 +94,23 @@ We note that this difficulty is not specific to the present paper. No study to d
 
 ## 3 Literature
 
-**Measures of substitution.** A first generation established that the question could be quantified and fixed O\*NET as the substrate for almost everything since (Frey and Osborne, 2017; Brynjolfsson et al., 2018; Felten et al., 2018, 2021; Webb, 2020 [WP]). Capability was inferred indirectly — from patent text, from benchmark results, from crowd-sourced matching to ability scales — and aggregated to occupations by weights the authors judged reasonable. Each produced a single score. Their disagreement is the relevant fact here: correlations of these measures with wages run from −0.56 to +0.54, so they are not noisy estimates of one quantity but estimates of different ones. The approach has not been superseded so much as left available: independent work continues to appear in which both the task scores and the aggregation weights are assigned by the author, validated against external data but leaving no structure a reader can test (for instance, 2026 [WP]).
+**Measures of substitution.** A first generation established that the question could be quantified and fixed O\*NET as the substrate for almost everything since [2, 3, 4, 5]. Capability was inferred indirectly — from benchmark results and from crowd-sourced matching to ability scales — and aggregated to occupations by weights the authors judged reasonable. Each produced a single score. Their disagreement is the relevant fact here: correlations of these measures with wages run from −0.56 to +0.54, so they are not noisy estimates of one quantity but estimates of different ones. The approach has not been superseded so much as left available: independent work continues to appear in which both the task scores and the aggregation weights are assigned by the author, validated against external data but leaving no structure a reader can test (for instance, [6]).
 
-A second generation made the capability judgement explicit and reproducible. Eloundou et al. (2024) apply a common rubric to O\*NET task statements, separating what a model can do unaided from what it can do with additional software, and report inter-rater agreement. Work in this group also began to set the resulting scores alongside the characteristics of the workers holding the occupations: the Pew Research Center's analysis (Kochhar, 2023) scores O\*NET work activities and skills, matches 873 detailed occupations to 485 in the Current Population Survey, and crosses the result with wages, education, gender, race and industry, finding the most exposed occupations paying \$33 an hour against \$20 in the least exposed; the US Treasury (2024) analysis follows a similar route. These are the closest precedents for the second question asked here, though they describe the labour-market characteristics of exposed occupations rather than asking whether those characteristics carry information the feature data does not. The capability side improves throughout; the output remains one number per occupation.
+A second generation made the capability judgement explicit and reproducible. Eloundou et al. [7] apply a common rubric to O\*NET task statements, separating what a model can do unaided from what it can do with additional software, and report inter-rater agreement. Work in this group also began to set the resulting scores alongside the characteristics of the workers holding the occupations: the Pew Research Center's analysis [8] scores O\*NET work activities and skills, matches 873 detailed occupations to 485 in the Current Population Survey, and crosses the result with wages, education, gender, race and industry, finding the most exposed occupations paying \$33 an hour against \$20 in the least exposed; the US Treasury analysis [9] follows a similar route. These are the closest precedents for the second question asked here, though they describe the labour-market characteristics of exposed occupations rather than asking whether those characteristics carry information the feature data does not. The capability side improves throughout; the output remains one number per occupation.
 
-Frontier work advances on one of two fronts. GDPval (Patwardhan et al., 2025 [WP]) measures rather than judges: practitioners author the tasks and grade the deliverables. Its coverage is correspondingly bounded, since a task must yield a reviewable artefact, which excludes most embodied work by construction. The OECD (2026 [WP]) advances instead on structure, assessing AI capability and occupational demand separately on a common five-level scale across nine domains and publishing the gap for each domain as well as the total. That measure is the closest in spirit to the present paper, and its own caution is our point of departure: the total index "should be interpreted alongside the underlying domain-specific gaps rather than as a self-sufficient measure." Separately, the Anthropic Economic Index (Handa et al., 2025 [WP]) records what AI is actually used for rather than what it can do, and is the only public source distinguishing automative from augmentative use.
+Frontier work advances on one of two fronts. GDPval [1] measures rather than judges: practitioners author the tasks and grade the deliverables. Its coverage is correspondingly bounded, since a task must yield a reviewable artefact, which excludes most embodied work by construction. The OECD [10] advances instead on structure, assessing AI capability and occupational demand separately on a common five-level scale across nine domains and publishing the gap for each domain as well as the total. That measure is the closest in spirit to the present paper, and its own caution is our point of departure: the total index "should be interpreted alongside the underlying domain-specific gaps rather than as a self-sufficient measure." Separately, the Anthropic Economic Index [11] records what AI is actually used for rather than what it can do, and is the only public source distinguishing automative from augmentative use.
 
-**The task framework.** Autor, Levy and Murnane (2003) organised this literature around two crossed distinctions, manual against cognitive and routine against non-routine; Deming (2017) established the wage return to social skills. Both bear on how the axes recovered below should be read, and Section 5.4 returns to them.
+**The task framework.** Autor, Levy and Murnane [12] organised this literature around two crossed distinctions, manual against cognitive and routine against non-routine; Deming [13] established the wage return to social skills. Both bear on how the axes recovered below should be read, and Section 5.4 returns to them.
 
-**Prior attempts to analyse the structure of O\*NET.** Alabdulkareem et al. (2018) analysed O\*NET with the skills as objects rather than the occupations. They normalised the occupation-by-skill matrix by revealed comparative advantage and binarised it, and found two communities — one social and cognitive, one sensory and physical. We follow that work in seeking structure rather than imposing it, and depart from it in two respects: we do not binarise, since thresholding discards the intermediate values that distinguish occupations differing by degree, and we take occupations rather than skills as the objects, because displacement attaches to occupations.
+**Prior attempts to analyse the structure of O\*NET.** Alabdulkareem et al. [14] analysed O\*NET with the skills as objects rather than the occupations. They normalised the occupation-by-skill matrix by revealed comparative advantage and binarised it, and found two communities — one social and cognitive, one sensory and physical. We follow that work in seeking structure rather than imposing it, and depart from it in two respects: we do not binarise, since thresholding discards the intermediate values that distinguish occupations differing by degree, and we take occupations rather than skills as the objects, because displacement attaches to occupations.
 
-The closest methodological precedent is Lise and Postel-Vinay (2020), who run principal component analysis on over 200 O\*NET descriptors, retain the first three components, and recombine them to satisfy three exclusion restrictions — that mathematics reflects only cognitive requirements, mechanical knowledge only manual, and social perceptiveness only interpersonal — stating that the resulting labels rest on those restrictions. The procedure is ours; the object is not. Their components are an input to a structural model of sorting, and the properties of the reduction are accordingly left unexamined. The number of components is fixed at three and no test of that number is reported, nor eigenvalues, variance shares, or any diagnostic of stability; the authors note that for a one-dimensional variant of their model they remain agnostic as to what the first principal component measures. The estimation is run on a worker-week panel of a single survey cohort, so occupations enter weighted by employment and occupations nobody in that cohort held are absent; the Level rather than the Importance scale is used; and descriptors that could not be assigned in advance to one of the three target concepts are dropped before the decomposition. Each of these is appropriate to their purpose and consequential for ours. Benzell et al. (2019 [WP]) reach eight factors on similar data by pruning items until each loads cleanly on one factor. Neither tests whether the reported components reproduce on an independent subset of occupations.
+The closest methodological precedent is Lise and Postel-Vinay [15], who run principal component analysis on over 200 O\*NET descriptors, retain the first three components, and recombine them to satisfy three exclusion restrictions — that mathematics reflects only cognitive requirements, mechanical knowledge only manual, and social perceptiveness only interpersonal — stating that the resulting labels rest on those restrictions. The procedure is ours; the object is not. Their components are an input to a structural model of sorting, and the properties of the reduction are accordingly left unexamined. The number of components is fixed at three and no test of that number is reported, nor eigenvalues, variance shares, or any diagnostic of stability; the authors note that for a one-dimensional variant of their model they remain agnostic as to what the first principal component measures. The estimation is run on a worker-week panel of a single survey cohort, so occupations enter weighted by employment and occupations nobody in that cohort held are absent; the Level rather than the Importance scale is used; and descriptors that could not be assigned in advance to one of the three target concepts are dropped before the decomposition. Each of these is appropriate to their purpose and consequential for ours. Benzell et al. [16] reach eight factors on similar data by pruning items until each loads cleanly on one factor. Neither tests whether the reported components reproduce on an independent subset of occupations.
 
-**Labour-market position.** Whether a technically feasible substitution is carried out depends on more than capability, and a separate literature has established that the relevant variables are neither negligible nor recoverable from the content of the work. Svanberg et al. (2024 [WP]) find that cost and firm size leave most technically automatable vision work unattractive to automate, with the binding constraint being that most firms are too small to justify the fixed cost. Weeden (2002) maps five institutionalised closure devices — licensing, educational credentialing, voluntary certification, association representation and unionisation — onto 488 occupations, and finds that the returns to them are not tightly linked to the complexity of the occupation's knowledge base: institutional position and occupational content are largely separate things, which is the proposition our treatment of the labour-market variables assumes and tests. The direction of the institutional effect on substitution, as distinct from wages, is unsettled. Collective agreements may restrain what an employer does with a technology, but by attaching rents to a job they may equally invite its automation (Acemoglu and Restrepo, 2024), and minimum wage increases have been shown to accelerate the automation of automatable work (Lordan and Neumark, 2018). We therefore treat these variables as a dimension to be located rather than as a protective factor to be assumed.
+**Labour-market position.** Whether a technically feasible substitution is carried out depends on more than capability, and a separate literature has established that the relevant variables are neither negligible nor recoverable from the content of the work. Svanberg et al. [17] find that cost and firm size leave most technically automatable vision work unattractive to automate, with the binding constraint being that most firms are too small to justify the fixed cost. Weeden [18] maps five institutionalised closure devices — licensing, educational credentialing, voluntary certification, association representation and unionisation — onto 488 occupations, and finds that the returns to them are not tightly linked to the complexity of the occupation's knowledge base: institutional position and occupational content are largely separate things, which is the proposition our treatment of the labour-market variables assumes and tests. The direction of the institutional effect on substitution, as distinct from wages, is unsettled. Collective agreements may restrain what an employer does with a technology, but by attaching rents to a job they may equally invite its automation [19], and minimum wage increases have been shown to accelerate the automation of automatable work [20]. We therefore treat these variables as a dimension to be located rather than as a protective factor to be assumed.
 
-**Mechanisms below the occupation.** A further literature works at the level of tasks within a job, and it is precisely the level our data cannot reach, since O\*NET publishes one profile per occupational code. Autor and Thompson (2025) show that when tasks are automated the sign of the wage effect depends on whether the removed tasks were the expert or the inexpert part of the job: automation that strips away inexpert tasks raises wages and lowers employment, and automation that strips away expert tasks does the reverse. A share-of-tasks-exposed measure therefore cannot determine the direction of the effect, however accurately it is estimated. Freund and Mann (2026 [WP]) reach a compatible conclusion from task bundling, and report that dispersion of outcomes within an occupation grows with its exposure, so an occupational average is least informative exactly where exposure is highest. Hampole et al. (2025 [WP]) find that occupational outcomes are summarised not by one statistic but by two, the mean of task exposure and its concentration, which offset one another. We record these results as a limit on what any occupation-level description can deliver, and return to them in Section 6.
+**Mechanisms below the occupation.** A further literature works at the level of tasks within a job, and it is precisely the level our data cannot reach, since O\*NET publishes one profile per occupational code. Autor and Thompson [21] show that when tasks are automated the sign of the wage effect depends on whether the removed tasks were the expert or the inexpert part of the job: automation that strips away inexpert tasks raises wages and lowers employment, and automation that strips away expert tasks does the reverse. A share-of-tasks-exposed measure therefore cannot determine the direction of the effect, however accurately it is estimated. Freund and Mann [22] reach a compatible conclusion from task bundling, and report that dispersion of outcomes within an occupation grows with its exposure, so an occupational average is least informative exactly where exposure is highest. Hampole et al. [23] find that occupational outcomes are summarised not by one statistic but by two, the mean of task exposure and its concentration, which offset one another. We record these results as a limit on what any occupation-level description can deliver, and return to them in Section 6.
 
-**Observed outcomes.** The clearest employment evidence to date is not of displacement. Brynjolfsson et al. (2025 [WP]), using a monthly payroll panel of several million US workers, find no widespread economy-wide job losses, but report that employment of workers aged 22 to 25 in the most exposed occupations stands well below where it would be had it kept pace with their less exposed peers, with no comparable gap for experienced workers. The adjustment runs through reduced hiring rather than increased separations — separation rates in exposed occupations fell at least as fast as elsewhere — and the declines concentrate in occupations where AI usage substitutes for labour rather than complementing it. The authors present these as descriptive facts rather than causal estimates, and note that the estimates attenuate when occupational education is controlled for, that some divergence predates the technology, and that their sample over-represents large firms and exposed occupations. Others reach different conclusions on different data: Humlum and Vestergaard (2025 [WP]) find no significant effect on earnings or hours in Danish administrative data, and Lambert and Schindler (2026 [WP]) attribute much of the entry-level pattern to remote work. Two features of this evidence bear on what follows. The signal is a within-occupation one, at the entry level, which is the level our data cannot represent; and it is about hiring rather than employment stocks, which is the margin on which institutional protection of incumbents would be expected to leave occupational totals unchanged.
+**Observed outcomes.** The clearest employment evidence to date is not of displacement. Brynjolfsson et al. [24], using a monthly payroll panel of several million US workers, find no widespread economy-wide job losses, but report that employment of workers aged 22 to 25 in the most exposed occupations stands well below where it would be had it kept pace with their less exposed peers, with no comparable gap for experienced workers. The adjustment runs through reduced hiring rather than increased separations — separation rates in exposed occupations fell at least as fast as elsewhere — and the declines concentrate in occupations where AI usage substitutes for labour rather than complementing it. The authors present these as descriptive facts rather than causal estimates, and note that the estimates attenuate when occupational education is controlled for, that some divergence predates the technology, and that their sample over-represents large firms and exposed occupations. Others reach different conclusions on different data: Humlum and Vestergaard [25] find no significant effect on earnings or hours in Danish administrative data, and Lambert and Schindler [26] attribute much of the entry-level pattern to remote work. Two features of this evidence bear on what follows. The signal is a within-occupation one, at the entry level, which is the level our data cannot represent; and it is about hiring rather than employment stocks, which is the margin on which institutional protection of incumbents would be expected to leave occupational totals unchanged.
 
 ## 4 Data
 
@@ -369,29 +369,29 @@ The final matrix, of 910 occupations, is as follows.
 
 ### 4.3 The labour-market variables
 
-For AI to replace the workers in an occupation, three things must hold. First, AI must be able to do the work. The occupational features of Sections 4.1 and 4.2 help us analyse this step. Second, the replacement must be profitable, which means producing the same output at a lower cost [17, 29]. Third, it must be feasible in practice. Many decisions that make economic sense are never carried out, because of laws, formal rules, habit or public resistance [18].
+For AI to replace the workers in an occupation, three things must hold. First, AI must be able to do the work. The occupational features of Sections 4.1 and 4.2 help us analyse this step. Second, the replacement must be profitable, which means producing the same output at a lower cost [17, 27]. Third, it must be feasible in practice. Many decisions that make economic sense are never carried out, because of laws, formal rules, habit or public resistance [28].
 
 This section presents the variables that may bear on the last two steps, with their sources, how well they match O\*NET's occupation codes, and how missing values are handled.
 
-Our theory and the literature suggest which labour-market variables to look at. Wages, employment size and firm size affect whether substitution pays. Licences, unions and prestige affect whether it is feasible in practice. Age, sex, education and mobility may shape who is affected. O\*NET holds only education, training and experience. Wages, employment size and mobility come from the Bureau of Labor Statistics (BLS), whose occupation codes are close to the SOC. Most of the rest come from two household surveys, the Current Population Survey (CPS) and the American Community Survey (ACS). Their codes differ more from the SOC. They can be converted, but some occupations then receive the same value.
+Our theory and the literature suggest which labour-market variables to look at. Wages, employment size and firm size affect whether substitution pays. Licences, unions and prestige affect whether it is feasible in practice. Age, sex, education and mobility may shape who is affected. O\*NET holds only education, training and experience. Wages, employment size and mobility come from the Bureau of Labor Statistics (BLS), whose occupation codes are close to the SOC. Most of the rest come from two household surveys, the Current Population Survey (CPS) [29] and the American Community Survey (ACS) [30]. Their codes differ more from the SOC. They can be converted, but some occupations then receive the same value.
 
-The wage comes first, as the cost of labour. Together with workers' productivity, it sets what an employer pays for each unit of output. The effect of automation on wage inequality is also a focus of the literature [36], so we look at the spread of pay as well as the median. The data come from the Occupational Employment and Wage Statistics (OEWS) of the BLS for May 2024, which give the mean and the 10th, 25th, 50th, 75th and 90th percentiles of annual pay. The OEWS codes nearly match the SOC, and only 30 of our occupations take the value of a broader code. PCA shows that the level and the spread of pay hold 99 percent of the variance of the five percentiles, so we keep only the log of the median and the ratio of the 90th to the 10th percentile. Where pay is \$239,200 or more, OEWS gives no exact figure, and we enter \$239,200. Four occupations have only hourly pay, which we convert at 2,080 hours a year. One occupation has no pay data. We therefore fill this gap with the mean of its SOC major group (the first two digits of the code).
+The wage comes first, as the cost of labour. Together with workers' productivity, it sets what an employer pays for each unit of output. The effect of automation on wage inequality is also a focus of the literature [31], so we look at the spread of pay as well as the median. The data come from the Occupational Employment and Wage Statistics (OEWS) of the BLS for May 2024, which give the mean and the 10th, 25th, 50th, 75th and 90th percentiles of annual pay. The OEWS codes nearly match the SOC, and only 30 of our occupations take the value of a broader code. PCA shows that the level and the spread of pay hold 99 percent of the variance of the five percentiles, so we keep only the log of the median and the ratio of the 90th to the 10th percentile. Where pay is \$239,200 or more, OEWS gives no exact figure, and we enter \$239,200. Four occupations have only hourly pay, which we convert at 2,080 hours a year. One occupation has no pay data. We therefore fill this gap with the mean of its SOC major group (the first two digits of the code).
 
-Employment size comes next. It tells us how many people a replacement would affect, and it can serve as a control variable or a weight. It also sets the size of the market for a technology, which is the number of workers times their wage, and firms direct their research to where it will earn the most [29]. It may have other effects as well, such as the public resistance that replacing a large occupation could meet. Employment in 2024 comes from the BLS Employment Projections. It is matched in the same way as wages, so we do not repeat the procedure here. It is strongly right-skewed, so we take its logarithm.
+Employment size comes next. It tells us how many people a replacement would affect, and it can serve as a control variable or a weight. It also sets the size of the market for a technology, which is the number of workers times their wage, and firms direct their research to where it will earn the most [27]. It may have other effects as well, such as the public resistance that replacing a large occupation could meet. Employment in 2024 comes from the BLS Employment Projections. It is matched in the same way as wages, so we do not repeat the procedure here. It is strongly right-skewed, so we take its logarithm.
 
-The next variable we look at is education. Earlier automation mainly affected workers without a college degree [18, 45], while AI may reach much higher [1], perhaps up to the doctorate, and we want to see how far it goes. Educational requirements are also a barrier to entry [50], and this barrier may lag behind changes in AI. O\*NET gives the share of respondents who chose each of 12 levels of required education. Release 31.0 has adopted a new scale for 143 occupations, and the others have not yet been surveyed on it. The number and order of the levels are unchanged, and no occupation uses both scales, so the two can be merged without inconsistency. Nine occupations have no data on education, training or experience, because O\*NET has not yet surveyed them and publishes only provisional ratings by its analysts. We therefore fill these gaps with the mean of the SOC major group.
+The next variable we look at is education. Earlier automation mainly affected workers without a college degree [28, 32], while AI may reach much higher [33], perhaps up to the doctorate, and we want to see how far it goes. Educational requirements are also a barrier to entry [18], and this barrier may lag behind changes in AI. O\*NET gives the share of respondents who chose each of 12 levels of required education. Release 31.0 has adopted a new scale for 143 occupations, and the others have not yet been surveyed on it. The number and order of the levels are unchanged, and no occupation uses both scales, so the two can be merged without inconsistency. Nine occupations have no data on education, training or experience, because O\*NET has not yet surveyed them and publishes only provisional ratings by its analysts. We therefore fill these gaps with the mean of the SOC major group.
 
 Related work experience and training are barriers to entry too, and may lag in the same way. [TODO: expand on their effects.] O\*NET reports both in the same way as education, and the same nine occupations are missing and are filled in the same way.
 
-Firm size is also an important variable. AI needs a large investment before it pays, and a small business may not have enough work to spread the cost over [17, 49]. Workers in large firms may also have less power, compared to the firm, to bargain over automation. We take the data from the CPS Annual Social and Economic Supplement (ASEC), which records each respondent's occupation and the size class of their employer. We group employees by occupation and obtain the share of each size class in each occupation. Some occupations have few respondents in any one year, but the shares change little from year to year, including after the release of generative AI, so we pool the jobs held in 2021–2025 to make the estimates more reliable. The CPS uses the Census Bureau's 2018 occupation codes. Converted to the SOC, these codes cover all 910 occupations, but 574 of the occupations share a code with others and receive the same values. Those that share a code are closely related, and are often specialisms of one profession. This loss of detail comes from the survey itself, whose occupation codes are coarser than the SOC.
+Firm size is also an important variable. AI needs a large investment before it pays, and a small business may not have enough work to spread the cost over [17, 34]. Workers in large firms may also have less power, compared to the firm, to bargain over automation. We take the data from the CPS Annual Social and Economic Supplement (ASEC), which records each respondent's occupation and the size class of their employer. We group employees by occupation and obtain the share of each size class in each occupation. Some occupations have few respondents in any one year, but the shares change little from year to year, including after the release of generative AI, so we pool the jobs held in 2021–2025 to make the estimates more reliable. The CPS uses the Census Bureau's 2018 occupation codes. Converted to the SOC, these codes cover all 910 occupations, but 574 of the occupations share a code with others and receive the same values. Those that share a code are closely related, and are often specialisms of one profession. This loss of detail comes from the survey itself, whose occupation codes are coarser than the SOC.
 
 Industry AI adoption is an auxiliary variable. Adoption is not automation, and adoption in an industry is not adoption in each of its occupations, but it may indirectly reflect an occupation's risk of being replaced by AI. We average the share of businesses using AI in the Business Trends and Outlook Survey (BTOS) since November 2025, and map it to occupations by their OEWS employment in each industry. Eight occupations, most of them in government, have no data. We therefore fill these gaps with the mean of the SOC major group.
 
-Licences and unions bear mainly on the third step. Both have two effects. One is higher wages [51], which make automation more worthwhile, but the wage variable already captures this effect. On the other hand, a licence reserves tasks for qualified people by law, which may keep out or delay machines, and a union can bargain over how automation is introduced, like the Hollywood writers' 2023 agreement on AI [59]. In Germany, plants in areas with stronger unions kept more of their workers as robots spread [63], though unions may protect incumbents better than young entrants [45]. The licence data come from three CPS questions to individuals, on licences or certificates, government-issued credentials and job-required credentials. We group respondents by occupation and obtain the three shares for each. The sample of a single year is small for some occupations and the shares change little between years, so we pool 2023–2025 to make them more reliable. Union coverage in 2024 comes from unionstats.com, which estimates it from the CPS. The licence and union data use the same CPS codes as firm size, so the same 574 occupations share values, and none is missing.
+Licences and unions bear mainly on the third step. Both have two effects. One is higher wages [35], which make automation more worthwhile, but the wage variable already captures this effect. On the other hand, a licence reserves tasks for qualified people by law, which may keep out or delay machines, and a union can bargain over how automation is introduced, like the Hollywood writers' 2023 agreement on AI [36]. In Germany, plants in areas with stronger unions kept more of their workers as robots spread [37], though unions may protect incumbents better than young entrants [32]. The licence data come from three CPS questions to individuals, on licences or certificates, government-issued credentials and job-required credentials. We group respondents by occupation and obtain the three shares for each. The sample of a single year is small for some occupations and the shares change little between years, so we pool 2023–2025 to make them more reliable. Union coverage in 2024 comes from unionstats.com, which estimates it from the CPS. The licence and union data use the same CPS codes as firm size, so the same 574 occupations share values, and none is missing.
 
-We also study prestige, as a variable that may reflect bargaining power and affect public acceptance. The scores come from a survey that rated O\*NET occupations (Hughes et al., 2024), and we match them by O\*NET title and code. Of the 910 occupations, 845 have a score of their own. The other 65 have none, so we fill these gaps with the average score of the titles under the same SOC code.
+We also study prestige, as a variable that may reflect bargaining power and affect public acceptance. The scores come from a survey that rated O\*NET occupations [38], and we match them by O\*NET title and code. Of the 910 occupations, 845 have a score of their own. The other 65 have none, so we fill these gaps with the average score of the titles under the same SOC code.
 
-Age is an important variable. In occupations exposed to AI, employment of workers aged 22–25 has fallen behind that of their peers elsewhere, mainly because fewer are hired [41]. We therefore take both the age structure of each occupation and the change in its share of workers aged 22–25. The data come from the ACS, whose sample is much larger than that of the CPS. We pool 2022 and 2023, group respondents by occupation and obtain the share of each of 8 age bands, with ages 22–25 deliberately kept as a separate band. The ACS uses the same Census codes as the CPS, so the same 574 occupations share values. No values are missing.
+Age is an important variable. In occupations exposed to AI, employment of workers aged 22–25 has fallen behind that of their peers elsewhere, mainly because fewer are hired [24]. We therefore take both the age structure of each occupation and the change in its share of workers aged 22–25. The data come from the ACS, whose sample is much larger than that of the CPS. We pool 2022 and 2023, group respondents by occupation and obtain the share of each of 8 age bands, with ages 22–25 deliberately kept as a separate band. The ACS uses the same Census codes as the CPS, so the same 574 occupations share values. No values are missing.
 
 Sex and race: no theory suggests that either affects automation directly, but we are interested in who would be hit harder. The data also come from the ACS. We again pool 2022 and 2023 and group respondents by occupation. The codes are the same as for age, so we do not repeat the details here. No values are missing.
 
@@ -408,7 +408,7 @@ Occupational transfer, labour-force exit and self-employment rates are auxiliary
 | industry AI adoption | auxiliary | BTOS | since November 2025 | industry, then BLS code | 213 | 8 | mean of the SOC major group (first 2 digits) |
 | licences and certificates | feasibility | CPS | 2023–2025 | Census code | 574 | 0 | none |
 | union coverage | feasibility | unionstats.com, from the CPS | 2024 | Census code | 574 | 0 | none |
-| prestige | feasibility | Hughes et al. (2024) | published 2024 | O\*NET title and code | 17 | 65 | mean of the same 6-digit SOC code |
+| prestige | feasibility | Hughes et al. [38] | published 2024 | O\*NET title and code | 17 | 65 | mean of the same 6-digit SOC code |
 | age, sex and race | who is affected | ACS | 2022–2023 | Census code | 574 | 0 | none |
 | transfer and exit rates | auxiliary | BLS Employment Projections | 2024–2034 | BLS code | 581 | 0 | none |
 | self-employment rate | auxiliary | CPS ASEC | 2021–2025 | Census code | 574 | 0 | none |
@@ -439,7 +439,7 @@ test-fold information into every estimate built on it.
 
 ### 5.2 Do occupations fall into classes?
 
-The reason to expect classes comes from Alabdulkareem et al. (2018), who find
+The reason to expect classes comes from Alabdulkareem et al. [14], who find
 two communities among skills — one social and cognitive, one sensory and
 physical. If occupations fell into a few kinds, the substitution question
 could be answered kind by kind — identify the exposed kinds — and the analysis
@@ -474,7 +474,7 @@ best score in the table is not a weak partition to be reported with caution; at
 
 **Skills do form groups.** The same question put to the 161 skill elements
 returns a different answer, which matters because the structure reported by
-Alabdulkareem et al. (2018) is a structure among skills rather than among
+Alabdulkareem et al. [14] is a structure among skills rather than among
 occupations. Reproducing their construction — binarise at RCA > 1, define the
 similarity of two skills as the smaller of the two conditional probabilities
 that an occupation using one also uses the other — and clustering the result into
@@ -615,7 +615,7 @@ The three stable components leave 46.9 percent of the variance undescribed,
 while the 15 components above chance hold 75.7 percent. That is too much
 to set aside. We set the gap between each eigenvalue and the next against the
 sampling error of an eigenvalue estimated on half the occupations, about
-λ√(2 / (n/2)) (North et al., 1982). The first three eigenvalues are 6.7 to 8.4
+λ√(2 / (n/2)) [39]. The first three eigenvalues are 6.7 to 8.4
 such errors from their neighbours, but the fifth and sixth lie only 1.3 apart.
 When two eigenvalues are within about two sampling errors of each other, a
 second sample can mix the two components: each half of the occupations finds
@@ -626,7 +626,7 @@ one.
 We therefore compare subspaces instead of components. For each k from 1
 to 15, the leading k components of one random half of the occupations are
 compared with those of the other half through the principal angles between the
-two subspaces (Björck and Golub, 1973), which do not depend on how either
+two subspaces [40], which do not depend on how either
 subspace is rotated within itself. Figure 5.1 shows the smallest cosine among
 the angles, the worst-aligned direction.
 
@@ -769,7 +769,7 @@ Section 5.3 found six stable dimensions. To see what each of them represents, we
 rotate the components into orthogonal axes that can be read, keeping the
 subspace they span unchanged.
 
-Varimax (Kaiser, 1958) rotates a set of components by multiplying their loading
+Varimax [41] rotates a set of components by multiplying their loading
 matrix by an orthogonal matrix, chosen so that the variance of the squared
 loadings on each axis, summed over the axes, is as large as possible. That sum
 is largest when every variable loads heavily on one axis and close to zero on
@@ -862,7 +862,7 @@ found the highest silhouette, runs along the diagonal between R1 and R2: the
 partition correlates 0.85 with R1 − R2, against 0.64 with R1, 0.56 with R2 and
 0.23 with R3. One side is physical, simple work; the other is symbolic, complex
 work. The division resembles the two skill clusters reported by Alabdulkareem
-et al. (2018), but the occupational space is a continuum with at least six
+et al. [14], but the occupational space is a continuum with at least six
 dimensions, not two groups.
 
 ```{=html}
@@ -1030,7 +1030,7 @@ two are decomposed together.
 **Checking the names.** We checked the names against descriptions of the same
 occupations that O\*NET publishes outside the 220 feature columns, and that
 therefore took no part in forming the axes: the six interest types of Holland
-(1997), 41 basic interest areas, the job zones, the software each occupation
+[42], 41 basic interest areas, the job zones, the software each occupation
 uses and 21 work styles. @tbl-names lists the strongest associations at each
 end of each axis.
 
@@ -1076,7 +1076,7 @@ psychomotor abilities on R1 (0.79), complex problem solving on R2 (0.86),
 health services on R3 (0.61) and R4 (0.40), structural job characteristics on
 R5 (0.30) and business and management on R6 (0.40).
 
-The two dimensions that Prediger (1982) found beneath the six interest types
+The two dimensions that Prediger [43] found beneath the six interest types
 each split across two of our axes: people against things across R1 (−0.68) and
 R3 (0.58), and data against ideas across R5 (0.57) and R6 (0.41).
 
@@ -1252,7 +1252,7 @@ whether a feasible substitution is carried out, and by mechanisms the feature
 data cannot supply.
 
 Employment size sets the denominator over which the fixed cost of building an
-automation is spread. Svanberg et al. (2024 [WP]) find that most technically
+automation is spread. Svanberg et al. [17] find that most technically
 automatable vision work is not worth automating because the firms that would pay
 for it are too small to amortise the cost; occupation size is the same argument
 at the occupational level, and it points the other way for the largest codes.
@@ -1289,7 +1289,7 @@ That is also why the block belongs with the labour-market variables rather than
 being read as one more description of the work. A required credential is a
 barrier to entry: it restricts who may hold the job, and it does so whether or
 not the work behind it could be done by someone without the credential — or by a
-system. This is the closure mechanism Weeden (2002) documents, arriving in our
+system. This is the closure mechanism Weeden [18] documents, arriving in our
 data as a block that is independent of occupational content, and it puts
 education and training alongside union coverage as a form of institutional
 protection rather than alongside skills as a property of the task. A licensed
@@ -1313,7 +1313,7 @@ is not recoverable from the occupational features. Its largest correlation with
 any of the three axes is 0.23, no feature block predicts it well, and the full
 feature matrix reaches only R² = 0.37. Whether an occupation is organised is a
 fact about a history of bargaining, employer structure and law, and that history
-is not written in the descriptor ratings — which is Weeden's (2002) finding
+is not written in the descriptor ratings — which is Weeden's [18] finding
 arriving by a different route. It is therefore a separate variable that empirical
 studies need to measure.
 
@@ -1475,7 +1475,7 @@ The question the figure invites is which direction corresponds to greater
 substitutability. We are not able to answer it from data, and it is worth being
 precise about why.
 
-Brynjolfsson, Chandar and Chen (2025) find that the employment effects of
+Brynjolfsson, Chandar and Chen [24] find that the employment effects of
 generative AI appear first not in dismissals of existing workers but in reduced
 hiring of new entrants, and that within firms the employment of workers aged 22
 to 25 in the most affected occupations declined relative to that of their older
@@ -1529,7 +1529,7 @@ a result of this paper, and we set it out as a hypothesis the coordinate system
 makes precise enough to test once suitable data exists.
 
 **Physical intensity.** Progress in robotics has lagged progress in language
-models, and the OECD's capability assessment places the largest remaining gaps
+models, and the OECD's capability assessment [10] places the largest remaining gaps
 between current systems and occupational requirements in manipulation and
 robotic intelligence, describing these as the domains likely to prove most
 stubborn. Deployment compounds the gap: a language model reaches a worker
@@ -1543,7 +1543,7 @@ entirely on the trajectory of robotics, on which we take no position.
 exposed than the end requiring autonomous judgement, which is the standard
 reading of the task literature. But the margin is narrowing. Capability
 evaluations on unstructured, long-horizon work report rapid improvement —
-GDPval finds frontier model performance on real occupational deliverables
+GDPval [1] finds frontier model performance on real occupational deliverables
 improving roughly linearly over time and approaching expert quality on some
 tasks — so an advantage that rests on judgement being hard is an advantage with
 a shrinking half-life.
@@ -1616,7 +1616,7 @@ axes at once and has no institutional protection; work at the judgement end
 retains a defence on one axis. Entry-level positions, which are composed
 disproportionately of the former, would be absorbed first, while senior
 positions persist and may become more valuable as the scarce complement to an
-abundant capability — the mechanism Autor and Thompson (2025) describe, in which
+abundant capability — the mechanism Autor and Thompson [21] describe, in which
 automation raises wages where it removes the less expert part of a job and
 lowers them where it removes the expert part. The outcome is a widening gap
 within a single occupational title rather than the disappearance of the title.
@@ -1690,9 +1690,9 @@ located within it. We projected two published measures onto the axes. They
 disagree with one another — their occupational scores correlate −0.211 — and the
 disagreement resolves into a statement about which axis each is tracking.
 
-Eloundou et al. (2024) label O\*NET task statements according to whether access
+Eloundou et al. [7] label O\*NET task statements according to whether access
 to a large language model would halve the time required, and aggregate to
-occupations. The OECD (2026) AI Capability Gap Index compares nine capability
+occupations. The OECD AI Capability Gap Index [10] compares nine capability
 domains demanded by an occupation against what current systems can do, and sums
 the nine gaps; a small gap denotes high substitutability, so we reverse its sign
 for comparability.
@@ -1763,10 +1763,10 @@ for either.
 
 #### Why these two and not others
 
-Two further measures were considered and not used. The GDPval task-level results
+Two further measures were considered and not used. The GDPval task-level results [1]
 are the most direct capability measurement available, but the published release
 covers 44 occupations of the 910 and the per-occupation scores are not released
-as data. The Anthropic Economic Index records actual usage rather than judgement
+as data. The Anthropic Economic Index [11] records actual usage rather than judgement
 and carries an automation-versus-augmentation distinction that is otherwise
 scarce, but it is keyed to tasks rather than occupations: in our matching, the
 median occupation had a single task in common with it, and occupation-level
@@ -1779,13 +1779,13 @@ a limit on what it can support at the occupational level.
 
 The three axes describe what an occupation requires. Whether a technically feasible substitution is actually carried out is a separate question, and the labour-market variables are where it is decided. This section sets out how we read them, and is more speculative than what precedes it.
 
-Collective agreements can constrain what an employer does with a technology, and there is now a worked example. The 2023 Writers Guild of America agreement, reached after a 148-day strike, is the first collective bargaining agreement anywhere to place explicit limits on generative AI. It does not ban the technology. It establishes that AI-generated material is not literary material under the agreement, so it cannot receive writing credit, cannot be used to reduce the minimum number of writers a production must hire, and cannot be required of a writer; studios must disclose AI-generated material given to writers as source material. The companion SAG-AFTRA agreement governs digital replicas and synthetic performers through consent and compensation requirements rather than prohibition. Both are instructive for what they show is possible and for what they show is not: neither guild obtained a restriction on training models on members' work, and SAG-AFTRA stated plainly that an outright ban was not achievable in that round. The constraint operates on the use of the output within covered productions, not on the capability itself.
+Collective agreements can constrain what an employer does with a technology, and there is now a worked example. The 2023 Writers Guild of America agreement [36], reached after a 148-day strike, is the first collective bargaining agreement anywhere to place explicit limits on generative AI. It does not ban the technology. It establishes that AI-generated material is not literary material under the agreement, so it cannot receive writing credit, cannot be used to reduce the minimum number of writers a production must hire, and cannot be required of a writer; studios must disclose AI-generated material given to writers as source material. The companion SAG-AFTRA agreement governs digital replicas and synthetic performers through consent and compensation requirements rather than prohibition. Both are instructive for what they show is possible and for what they show is not: neither guild obtained a restriction on training models on members' work, and SAG-AFTRA stated plainly that an outright ban was not achievable in that round. The constraint operates on the use of the output within covered productions, not on the capability itself.
 
-This is also a demonstration of how narrow the mechanism is. The agreements bind only work performed under them. Production that moves outside the covered perimeter is unaffected, and the perimeter is not fixed. And the conditions that produced them are unusual: the Writers Guild bargains at sector level rather than firm by firm, which few American unions can do. Nationally, around one worker in ten is represented by a union, and the share is lower in the private sector and lower still in the industries with the highest measured substitutability. Our own figures point the same way: the median occupation in the data has 9 percent coverage, with quartiles at 4 and 16, so most of the distribution sits in a narrow band near zero. Union coverage is independent of the feature data — no description of what an occupation requires predicts whether it is organised, which is Section 5.6's result and, in a different literature, Weeden's — but independence is not the same as reach. An institution that is orthogonal to the work and present for a tenth of it can protect that tenth and no more.
+This is also a demonstration of how narrow the mechanism is. The agreements bind only work performed under them. Production that moves outside the covered perimeter is unaffected, and the perimeter is not fixed. And the conditions that produced them are unusual: the Writers Guild bargains at sector level rather than firm by firm, which few American unions can do. Nationally, around one worker in ten is represented by a union, and the share is lower in the private sector and lower still in the industries with the highest measured substitutability. Our own figures point the same way: the median occupation in the data has 9 percent coverage, with quartiles at 4 and 16, so most of the distribution sits in a narrow band near zero. Union coverage is independent of the feature data — no description of what an occupation requires predicts whether it is organised, which is Section 5.6's result and, in a different literature, Weeden's [18] — but independence is not the same as reach. An institution that is orthogonal to the work and present for a tenth of it can protect that tenth and no more.
 
 Two readings follow, and they differ in which margin they attend to. On one account, which we take from the labour-advocacy literature, the danger is distributional and works through bargaining power: the workers with the least of it are dismissed first, dismissals at scale become unemployment at scale, and unemployment at scale becomes a problem of social stability rather than of labour economics. On this reading, the appropriate policy response to AI is to strengthen workers' bargaining position, and the low coverage documented above is the central fact.
 
-The observed evidence does not currently support the premise of that account, though it does not refute the concern. Dismissals at scale have not occurred; the clearest employment signal is a shortfall in the hiring of workers at the beginning of their careers in the most substitutable occupations, with no comparable effect on those already employed, and separation rates in those occupations falling at least as fast as elsewhere (Brynjolfsson et al., 2025 [WP]). If that pattern holds, it is a problem institutions are poorly built for. Seniority provisions, dismissal protection, minimum staffing and collective agreements are instruments for protecting incumbents. They operate on the separation margin. An adjustment that runs through hiring leaves the protected stock intact and closes the entry point, and it does so without any employer doing anything an agreement forbids. Institutional protection and the observed margin of adjustment are, at present, not the same margin.
+The observed evidence does not currently support the premise of that account, though it does not refute the concern. Dismissals at scale have not occurred; the clearest employment signal is a shortfall in the hiring of workers at the beginning of their careers in the most substitutable occupations, with no comparable effect on those already employed, and separation rates in those occupations falling at least as fast as elsewhere [24]. If that pattern holds, it is a problem institutions are poorly built for. Seniority provisions, dismissal protection, minimum staffing and collective agreements are instruments for protecting incumbents. They operate on the separation margin. An adjustment that runs through hiring leaves the protected stock intact and closes the entry point, and it does so without any employer doing anything an agreement forbids. Institutional protection and the observed margin of adjustment are, at present, not the same margin.
 
 Our reading of what institutional protection does is therefore that it buys time rather than conferring immunity, and that this is worth more than it sounds. Protection is bounded by the market it operates in. If capability advances far enough that unprotected producers outside the agreement can make a better product more cheaply — an independent film-maker with tools that outperform a studio, to continue the example — then the covered producers lose to them regardless of what the covered contract says, and the protection lapses through the product market rather than the labour market. The protection cannot be permanent for that reason. What it can do is hold the substitution off for some years, and those years are not neutral: they are the interval in which a worker can acquire other skills and move. An occupation with institutional protection and one without may end in a similar place, and arrive there very differently — one through gradual attrition and voluntary transition, the other through dismissal. That difference does not appear in a substitutability measure and it does not appear in an employment total, but it is most of what a policymaker concerned with employment stability would want to know.
 
@@ -1794,202 +1794,94 @@ For the coordinate system, the implication is a modest one. The institutional va
 
 ---
 
+## Data credit
+
+This paper includes information from the O\*NET® 31.0 Database, O\*NET OnLine and the O\*NET Resource Center by the U.S. Department of Labor, Employment and Training Administration (USDOL/ETA). Used under the [CC BY 4.0 license](https://creativecommons.org/licenses/by/4.0/). O\*NET® is a trademark of USDOL/ETA. The authors have modified all or some of this information. USDOL/ETA has not approved, endorsed, or tested these modifications.
+
 ## References
 
-Entries marked [WP] are working papers or preprints that have not been peer reviewed. Where a figure from one of these is cited in the text, the version and date should be given with it, since several are revised frequently.
+[1] Patwardhan, T., Dias, R., Proehl, E., et al. (2026). GDPval: Evaluating AI model performance on real-world economically valuable tasks. *International Conference on Learning Representations (ICLR 2026)*. arXiv:2510.04374.
 
-### Works cited
+[2] Frey, C. B., & Osborne, M. A. (2017). The future of employment: How susceptible are jobs to computerisation? *Technological Forecasting and Social Change* 114, 254–280.
 
-Acemoglu, D. (2002). Directed technical change. *Review of Economic Studies*, 69(4), 781–809. https://doi.org/10.1111/1467-937X.00226
+[3] Brynjolfsson, E., Mitchell, T., & Rock, D. (2018). What can machines learn, and what does it mean for occupations and the economy? *AEA Papers and Proceedings* 108, 43–47.
 
-Acemoglu, D. (2025). The simple macroeconomics of AI. *Economic Policy*, 40(121), 13–58. https://doi.org/10.1093/epolic/eiae042
+[4] Felten, E. W., Raj, M., & Seamans, R. (2018). A method to link advances in artificial intelligence to occupational abilities. *AEA Papers and Proceedings* 108, 54–57.
 
-Acemoglu, D., & Autor, D. (2011). Skills, tasks and technologies: Implications for employment and earnings. In O. Ashenfelter & D. Card (Eds.), *Handbook of Labor Economics* (Vol. 4B, pp. 1043–1171). Elsevier.
+[5] Felten, E., Raj, M., & Seamans, R. (2021). Occupational, industry, and geographic exposure to artificial intelligence: A novel dataset and its potential uses. *Strategic Management Journal* 42(12), 2195–2217.
 
-Acemoglu, D., Autor, D., Hazell, J., & Restrepo, P. (2022). Artificial intelligence and jobs: Evidence from online vacancies. *Journal of Labor Economics*, 40(S1), S293–S340. https://doi.org/10.1086/718327
+[6] Arquié, A., Duthoit, A., & Subileau, G. (2026). *Emplois, compétences, valeur : ce que l'IA est en train de bouleverser*. Coface and Observatoire des Emplois Menacés et Émergents, 1 April 2026.
 
-Acemoglu, D., Manera, A., & Restrepo, P. (2020). Does the US tax code favor automation? *Brookings Papers on Economic Activity*, Spring, 231–300.
+[7] Eloundou, T., Manning, S., Mishkin, P., & Rock, D. (2024). GPTs are GPTs: Labor market impact potential of LLMs. *Science* 384(6702), 1306–1308.
 
-Acemoglu, D., & Restrepo, P. (forthcoming). Automation and rent dissipation: Implications for wages, inequality, and productivity. *Quarterly Journal of Economics*. NBER Working Paper 32536 (May 2024, revised November 2025). https://doi.org/10.3386/w32536
+[8] Kochhar, R. (2023). *Which U.S. workers are more exposed to AI on their jobs?* Pew Research Center, July 2023.
 
-Alabdulkareem, A., Frank, M. R., Sun, L., AlShebli, B., Hidalgo, C., & Rahwan, I. (2018). Unpacking the polarization of workplace skills. *Science Advances*, 4(7), eaao6030. https://doi.org/10.1126/sciadv.aao6030
+[9] Schendstok, M., & Schreiner Wertz, S. (2024). *Occupational exposure to artificial intelligence by geography and education*. U.S. Department of the Treasury, Office of Economic Policy Working Paper 2024-02.
 
-Arquié, A., Duthoit, A., & Subileau, G. (2026). *Emplois, compétences, valeur : ce que l'IA est en train de bouleverser*. Coface and Observatoire des Emplois Menacés et Émergents, 1 April 2026. [WP]
+[10] OECD (2026). *The OECD AI exposure measure: Mapping the OECD AI Capability Indicators to occupations*. OECD Artificial Intelligence Papers No. 59. OECD Publishing. https://doi.org/10.1787/f3da0f0a-en
 
-Autor, D. (2013). The "task approach" to labor markets: An overview. *Journal for Labour Market Research*, 46(3), 185–199.
+[11] Handa, K., Tamkin, A., McCain, M., et al. (2025). Which economic tasks are performed with AI? Evidence from millions of Claude conversations. arXiv:2503.04761.
 
-Autor, D., Chin, C., Salomons, A., & Seegmiller, B. (2024). New frontiers: The origins and content of new work, 1940–2018. *Quarterly Journal of Economics*, 139(3), 1399–1465. https://doi.org/10.1093/qje/qjae008
+[12] Autor, D. H., Levy, F., & Murnane, R. J. (2003). The skill content of recent technological change: An empirical exploration. *Quarterly Journal of Economics* 118(4), 1279–1333.
 
-Autor, D., & Dorn, D. (2013). The growth of low-skill service jobs and the polarization of the US labor market. *American Economic Review*, 103(5), 1553–1597. https://doi.org/10.1257/aer.103.5.1553
+[13] Deming, D. J. (2017). The growing importance of social skills in the labor market. *Quarterly Journal of Economics* 132(4), 1593–1640.
 
-Autor, D., Levy, F., & Murnane, R. J. (2003). The skill content of recent technological change: An empirical exploration. *Quarterly Journal of Economics*, 118(4), 1279–1333.
+[14] Alabdulkareem, A., Frank, M. R., Sun, L., AlShebli, B., Hidalgo, C., & Rahwan, I. (2018). Unpacking the polarization of workplace skills. *Science Advances* 4(7), eaao6030.
 
-Autor, D., & Thompson, N. (2025). Expertise. *Journal of the European Economic Association*, 23(4), 1203–1271.
+[15] Lise, J., & Postel-Vinay, F. (2020). Multidimensional skills, sorting, and human capital accumulation. *American Economic Review* 110(8), 2328–2376.
 
-Benzell, S., Brynjolfsson, E., MacCrory, F., & Westerman, G. (2019). *Identifying the multiple skills in skill-biased technical change*. MIT Initiative on the Digital Economy. [WP]
+[16] Benzell, S., Brynjolfsson, E., MacCrory, F., & Westerman, G. (2019). Identifying the multiple skills in skill-biased technical change. MIT Initiative on the Digital Economy working paper.
 
-Björck, Å., & Golub, G. H. (1973). Numerical methods for computing angles between linear subspaces. *Mathematics of Computation*, 27(123), 579–594. https://doi.org/10.1090/S0025-5718-1973-0348991-3
+[17] Svanberg, M., Li, W., Fleming, M., Goehring, B., & Thompson, N. (2024). Beyond AI exposure: Which tasks are cost-effective to automate with computer vision? MIT working paper, SSRN 4700751.
 
-Brynjolfsson, E. (2022). The Turing trap: The promise and peril of human-like artificial intelligence. *Daedalus*, 151(2), 272–287.
+[18] Weeden, K. A. (2002). Why do some occupations pay more than others? Social closure and earnings inequality in the United States. *American Journal of Sociology* 108(1), 55–101.
 
-Brynjolfsson, E., Chandar, B., & Chen, R. (2025). *Canaries in the coal mine? Six facts about the recent employment effects of artificial intelligence*. Stanford Digital Economy Lab. [WP] [cite with data vintage; updated through June 2026]
+[19] Acemoglu, D., & Restrepo, P. (2026). Automation and rent dissipation: Implications for wages, inequality, and productivity. *Quarterly Journal of Economics* 141(2), 1521–1579.
 
-Brynjolfsson, E., Li, D., & Raymond, L. (2025). Generative AI at work. *Quarterly Journal of Economics*, 140(2), 889–942.
+[20] Lordan, G., & Neumark, D. (2018). People versus machines: The impact of minimum wages on automatable jobs. *Labour Economics* 52, 40–53.
 
-Brynjolfsson, E., Mitchell, T., & Rock, D. (2018). What can machines learn and what does it mean for occupations and the economy? *AEA Papers and Proceedings*, 108, 43–47.
+[21] Autor, D., & Thompson, N. (2025). Expertise. *Journal of the European Economic Association* 23(4), 1203–1271.
 
-Deming, D. J. (2017). The growing importance of social skills in the labor market. *Quarterly Journal of Economics*, 132(4), 1593–1640.
+[22] Freund, L. B., & Mann, S. (2026). Job transformation, specialization, and the labor market effects of AI. IZA Discussion Paper 18565.
 
-Dingel, J. I., & Neiman, B. (2020). How many jobs can be done at home? *Journal of Public Economics*, 189, 104235.
+[23] Hampole, M., Papanikolaou, D., Schmidt, L. D. W., & Seegmiller, B. (2025). Artificial intelligence and the labor market. NBER Working Paper 33509.
 
-Eisfeldt, A. L., Schubert, G., Taska, B., & Zhang, M. B. (forthcoming). Generative AI and firm values. *Journal of Finance*. NBER Working Paper 31222 (May 2023). https://doi.org/10.3386/w31222
+[24] Brynjolfsson, E., Chandar, B., & Chen, R. (2026). Canaries in the coal mine? Six facts about the recent employment effects of artificial intelligence. Stanford Digital Economy Lab working paper, August 2026.
 
-Eloundou, T., Manning, S., Mishkin, P., & Rock, D. (2024). GPTs are GPTs: Labor market impact potential of LLMs. *Science*, 384(6702), 1306–1308. https://doi.org/10.1126/science.adj0998
+[25] Humlum, A., & Vestergaard, E. (2025). Still waters, rapid currents: Early labor market transformation under generative AI. NBER Working Paper 33777, revised March 2026.
 
-Felten, E., Raj, M., & Seamans, R. (2018). A method to link advances in artificial intelligence to occupational abilities. *AEA Papers and Proceedings*, 108, 54–57.
+[26] Lambert, P. J., & Schindler, Y. (2026). The broken ladder: AI, remote work, and early-career hiring. CEP Discussion Paper 2193, London School of Economics.
 
-Felten, E., Raj, M., & Seamans, R. (2021). Occupational, industry, and geographic exposure to artificial intelligence: A novel dataset and its potential uses. *Strategic Management Journal*, 42(12), 2195–2217.
+[27] Acemoglu, D., & Restrepo, P. (2018). The race between man and machine: Implications of technology for growth, factor shares, and employment. *American Economic Review* 108(6), 1488–1542.
 
-Felten, E., Raj, M., & Seamans, R. (2023). *How will language modelers like ChatGPT affect occupations and industries?* arXiv:2303.01157. [WP]
+[28] Legate-Yang, R., & Massenkoff, M. (2026). *What work can robots do?* Anthropic research report, 30 September 2026. https://www.anthropic.com/research/what-work-can-robots-do
 
-Freund, L. B., & Mann, S. (2026). *Job transformation, specialization, and the labor market effects of AI*. Federal Reserve Bank of Minneapolis, Institute Working Paper 114; also IZA Discussion Paper 18565. [WP]
+[29] Flood, S., King, M., Rodgers, R., Ruggles, S., Warren, J. R., Backman, D., Breton, E., Cooper, G., Rivera Drew, J. A., Richards, S., & Van Riper, D. (2026). *Integrated Public Use Microdata Series, Current Population Survey: Version 14.0* [dataset]. Minneapolis, MN: IPUMS. https://doi.org/10.18128/D030.V14.0
 
-Frey, C. B., & Osborne, M. A. (2017). The future of employment: How susceptible are jobs to computerisation? *Technological Forecasting and Social Change*, 114, 254–280.
+[30] Ruggles, S., Flood, S., Sobek, M., Backman, D., Cooper, G., Rivera Drew, J. A., Richards, S., Rogers, R., Schroeder, J., & Williams, K. C. W. (2025). *IPUMS USA: Version 16.0* [dataset]. Minneapolis, MN: IPUMS. https://doi.org/10.18128/D010.V16.0
 
-Genz, S., & Rademakers, E. (2026). Automation and collective agreements. *Fiscal Studies*, 47, 53–68. https://doi.org/10.1111/1475-5890.70018
+[31] Acemoglu, D., & Restrepo, P. (2022). Tasks, automation, and the rise in U.S. wage inequality. *Econometrica* 90(5), 1973–2016.
 
-Gittleman, M., & Kleiner, M. M. (2016). Wage effects of unionization and occupational licensing coverage in the United States. *ILR Review*, 69(1), 142–172.
+[32] Haapanala, H., Marx, I., & Parolin, Z. (2023). Robots and unions: The moderating effect of organized labour on technological unemployment. *Economic and Industrial Democracy* 44(3), 827–852.
 
-Haapanala, H., Marx, I., & Parolin, Z. (2023). Robots and unions: The moderating effect of organized labour on technological unemployment. *Economic and Industrial Democracy*, 44(3), 827–852. https://doi.org/10.1177/0143831X221094078
+[33] Massenkoff, M., & McCrory, P. (2026). *Labor market impacts of AI: A new measure and early evidence*. Anthropic research report, 5 March 2026. https://www.anthropic.com/research/labor-market-impacts
 
-Hampole, M., Papanikolaou, D., Schmidt, L. D. W., & Seegmiller, B. (2025). *Artificial intelligence and the labor market*. NBER Working Paper 33509. [WP]
+[34] Brynjolfsson, E., Rock, D., & Syverson, C. (2021). The productivity J-curve: How intangibles complement general purpose technologies. *American Economic Journal: Macroeconomics* 13(1), 333–372.
 
-Handa, K., et al. (2025). *Which economic tasks are performed with AI? Evidence from millions of Claude conversations*. Anthropic. [WP] [Anthropic Economic Index; cite release date]
+[35] Kleiner, M. M., & Krueger, A. B. (2013). Analyzing the extent and influence of occupational licensing on the labor market. *Journal of Labor Economics* 31(S1), S173–S202.
 
-Handel, M. J. (2016). The O\*NET content model: Strengths and limitations. *Journal for Labour Market Research*, 49(2), 157–176.
+[36] Writers Guild of America (2023). *2023 Minimum Basic Agreement*.
 
-Holland, J. L. (1997). *Making vocational choices: A theory of vocational personalities and work environments* (3rd ed.). Psychological Assessment Resources.
+[37] Dauth, W., Findeisen, S., Suedekum, J., & Woessner, N. (2021). The adjustment of labor markets to robots. *Journal of the European Economic Association* 19(6), 3104–3153.
 
-Humlum, A., & Vestergaard, E. (2025). *Large language models, small labor market effects*. Becker Friedman Institute Working Paper; NBER Working Paper 33777. [WP]
+[38] Hughes, B. T., Srivastava, S., Leszko, M., & Condon, D. M. (2024). Occupational prestige: The status component of socioeconomic status. *Collabra: Psychology* 10(1), 92882.
 
-Jones, C. I., & Tonetti, C. (2026). *Past automation and future A.I.: How weak links tame the growth explosion* (Version 0.3, 15 January 2026). Unpublished manuscript, Stanford GSB and NBER. [WP] [the authors describe the draft as very preliminary; cite the version and date with any figure]
+[39] North, G. R., Bell, T. L., Cahalan, R. F., & Moeng, F. J. (1982). Sampling errors in the estimation of empirical orthogonal functions. *Monthly Weather Review* 110(7), 699–706.
 
-Kaiser, H. F. (1958). The varimax criterion for analytic rotation in factor analysis. *Psychometrika*, 23(3), 187–200. https://doi.org/10.1007/BF02289233
+[40] Björck, Å., & Golub, G. H. (1973). Numerical methods for computing angles between linear subspaces. *Mathematics of Computation* 27(123), 579–594.
 
-Kleiner, M. M., & Krueger, A. B. (2013). Analyzing the extent and influence of occupational licensing on the labor market. *Journal of Labor Economics*, 31(S1), S173–S202. https://doi.org/10.1086/669060
+[41] Kaiser, H. F. (1958). The varimax criterion for analytic rotation in factor analysis. *Psychometrika* 23(3), 187–200.
 
-Kochhar, R. (2023). *Which U.S. workers are more exposed to AI on their jobs?* Pew Research Center.
+[42] Holland, J. L. (1997). *Making vocational choices: A theory of vocational personalities and work environments* (3rd ed.). Psychological Assessment Resources.
 
-Lambert, P. J., & Schindler, Y. (2026). *The broken ladder: AI, remote work, and early-career hiring*. CAGE Online Working Paper Series 808, University of Warwick; also CEP Discussion Paper 2193, LSE; SSRN 6787638. [WP]
-
-Lazear, E. P. (2009). Firm-specific human capital: A skill-weights approach. *Journal of Political Economy*, 117(5), 914–940.
-
-Lindenlaub, I. (2017). Sorting multidimensional types: Theory and application. *Review of Economic Studies*, 84(2), 718–789. https://doi.org/10.1093/restud/rdw063
-
-Lise, J., & Postel-Vinay, F. (2020). Multidimensional skills, sorting, and human capital accumulation. *American Economic Review*, 110(8), 2328–2376. https://doi.org/10.1257/aer.20162002
-
-Lise, J., & Postel-Vinay, F. (2020). *Replication package for: Multidimensional skills, sorting, and human capital accumulation* [Data and code]. openICPSR-117662. https://doi.org/10.3886/E117662V1
-
-Lordan, G., & Neumark, D. (2018). People versus machines: The impact of minimum wages on automatable jobs. *Labour Economics*, 52, 40–53.
-
-McElheran, K., Li, J. F., Brynjolfsson, E., Kroff, Z., Dinlersoz, E., Foster, L., & Zolas, N. (2024). AI adoption in America: Who, what, and where. *Journal of Economics & Management Strategy*, 33(2), 374–415.
-
-North, G. R., Bell, T. L., Cahalan, R. F., & Moeng, F. J. (1982). Sampling errors in the estimation of empirical orthogonal functions. *Monthly Weather Review*, 110(7), 699–706. https://doi.org/10.1175/1520-0493(1982)110<0699:SEITEO>2.0.CO;2
-
-Noy, S., & Zhang, W. (2023). Experimental evidence on the productivity effects of generative artificial intelligence. *Science*, 381(6654), 187–192. https://doi.org/10.1126/science.adh2586
-
-OECD. (2023). *Social dialogue and collective bargaining in the age of artificial intelligence*. OECD Publishing.
-
-OECD. (2025). *Introducing the OECD AI Capability Indicators*. OECD Publishing. https://doi.org/10.1787/be745f04-en
-
-OECD. (2026). *The OECD AI exposure measure: Mapping the OECD AI Capability Indicators to occupations*. OECD Artificial Intelligence Papers No. 59, 25 May 2026. OECD Publishing. https://doi.org/10.1787/f3da0f0a-en [WP]
-
-Patwardhan, T., et al. (2025). *GDPval: Evaluating AI model performance on real-world economically valuable tasks*. OpenAI. [WP]
-
-Poletaev, M., & Robinson, C. (2008). Human capital specificity: Evidence from the Dictionary of Occupational Titles and Displaced Worker Surveys, 1984–2000. *Journal of Labor Economics*, 26(3), 387–420. https://doi.org/10.1086/588180
-
-Prediger, D. J. (1982). Dimensions underlying Holland's hexagon: Missing link between interests and occupations? *Journal of Vocational Behavior*, 21(3), 259–287. https://doi.org/10.1016/0001-8791(82)90036-7
-
-Sanders, C., & Taber, C. (2012). Life-cycle wage growth and heterogeneous human capital. *Annual Review of Economics*, 4, 399–425.
-
-Svanberg, M., Li, W., Fleming, M., Goehring, B., & Thompson, N. (2024). *Beyond AI exposure: Which tasks are cost-effective to automate with computer vision?* SSRN. [WP] [revised 2026; cite version]
-
-Webb, M. (2020). *The impact of artificial intelligence on the labor market*. SSRN 3482150. [WP]
-
-Weeden, K. A. (2002). Why do some occupations pay more than others? Social closure and earnings inequality in the United States. *American Journal of Sociology*, 108(1), 55–101. https://doi.org/10.1086/344121
-
-Writers Guild of America. (2023). *2023 Minimum Basic Agreement*. [Primary document; the AI provisions are summarised in Article 72.]
-
-Yamaguchi, S. (2012). Tasks and heterogeneous human capital. *Journal of Labor Economics*, 30(1), 1–53.
-
-### Preprints consulted but not central
-
-These are cited in the text only where a specific figure or claim is attributed to them. All are unrefereed.
-
-*AI and jobs: A review of theory, estimates, and evidence.* arXiv:2509.15265. [WP]
-
-Center for AI Safety & Scale AI. (2025). *Remote Labor Index*. arXiv:2510.26787. [WP] [figures updated July 2026; cite the update where used]
-
-*Economics of human and AI collaboration.* arXiv:2603.29121. [WP]
-
-Fan, T. (2025). *The labor market incidence of new technologies*. arXiv:2504.04047. [WP]
-
-*Stable geometry, reversing poles: The bipolar structure of AI occupational substitutability and its decade-scale inversion.* arXiv:2606.07939. [WP]
-
-*The AI skills shift: Mapping skill obsolescence, emergence, and transition pathways in the LLM era.* arXiv:2604.06906. [WP]
-
-*Who uses AI? Platform selection and the measurement of occupational AI exposure.* arXiv:2605.21743. [WP]
-
-### Data sources
-
-#### Occupational features
-
-National Center for O\*NET Development. (n.d.-a). *The O\*NET® Content Model*. O\*NET Resource Center. Retrieved October 4, 2026, from https://www.onetcenter.org/content.html
-
-National Center for O\*NET Development. (n.d.-b). *O\*NET OnLine*. Retrieved October 4, 2026, from https://www.onetonline.org/
-
-National Center for O\*NET Development. (2026). *O\*NET® 31.0 database* [Data set]. U.S. Department of Labor, Employment and Training Administration. https://www.onetcenter.org/database.html
-
-O\*NET files used: Abilities, Essential Skills, Transferable Skills, Knowledge, Work Activities, Work Context, Education, Training and Experience; and, to check the names of the axes only (Section 5.4), Career Interest Types, Specific Interest Areas, Job Zones, Software Skills and Work Styles. Files inspected and excluded: Occupation Level Metadata.
-
-This paper includes information from the O\*NET 31.0 Database, O\*NET OnLine and the O\*NET Resource Center by the U.S. Department of Labor, Employment and Training Administration (USDOL/ETA). Used under the CC BY 4.0 license. O\*NET® is a trademark of USDOL/ETA. The authors have modified all or some of this information. USDOL/ETA has not approved, endorsed, or tested these modifications.
-
-#### Wages and employment
-
-U.S. Bureau of Labor Statistics. (2025). *Occupational Employment and Wage Statistics, national, May 2024*. https://www.bls.gov/oes/
-
-U.S. Bureau of Labor Statistics. (2025). *Employment Projections, Table 1.2: Employment by detailed occupation, 2024 and 2034*. https://www.bls.gov/emp/tables.htm
-
-U.S. Bureau of Labor Statistics. (2025). *Employment Projections, Table 1.10: Occupational separations and openings, projected 2024–34*. https://www.bls.gov/emp/tables.htm
-
-U.S. Bureau of Labor Statistics. *National Employment Matrix*. [Used for the crosswalk between CPS occupational classes and SOC codes.]
-
-#### Union coverage
-
-Hirsch, B. T., Macpherson, D. A., & Even, W. E. (2025). *Union membership and coverage database from the Current Population Survey*. unionstats.com [2024 data; occupation-level coverage rates]
-
-#### Occupational prestige
-
-Smith, T. W., & Son, J. (2014). *Measuring occupational prestige on the 2012 General Social Survey*. NORC, GSS Methodological Report 122.
-
-#### Microdata
-
-Ruggles, S., Flood, S., Sobek, M., Backman, D., Cooper, G., Rivera Drew, J. A., Richards, S., Rogers, R., Schroeder, J., & Williams, K. C. W. (2025). *IPUMS USA: Version 16.0* [Dataset]. Minneapolis, MN: IPUMS. https://doi.org/10.18128/D010.V16.0
-
-American Community Survey samples used: 2015–2019, 2021–2024. The 2020 one-year sample is excluded; the Census Bureau advises against comparing it with other years because of the experimental weights introduced to handle pandemic-related collection problems.
-
-Variables used from IPUMS USA: YEAR, PERWT, AGE, SEX, EMPSTAT, CLASSWKR, UHRSWORK, OCCSOC, INDNAICS, EDUC, STATEFIP.
-
-Flood, S., King, M., Rodgers, R., Ruggles, S., Warren, J. R., Backman, D., Breton, E., Cooper, G., Rivera Drew, J. A., Richards, S., & Van Riper, D. (2025). *Integrated Public Use Microdata Series, Current Population Survey: Version 13.0* [Dataset]. Minneapolis, MN: IPUMS. https://doi.org/10.18128/D030.V13.0
-
-#### Substitution measures projected onto the axes
-
-Eloundou, T., Manning, S., Mishkin, P., & Rock, D. (2024). *Replication data for GPTs are GPTs*. [Task- and occupation-level exposure ratings, human and GPT-4 annotated.]
-
-OECD. (2026). *AI Capability Gap Index dataset*. OECD.AI. [Total gap index, reversed exposure index, capability-specific gap indexes, and underlying occupational capability demand ratings for 879 occupations.]
-
-#### Crosswalks
-
-U.S. Bureau of Labor Statistics. *2010 to 2018 SOC crosswalk*. https://www.bls.gov/soc/
-
-U.S. Census Bureau. *Census occupation code to 2018 SOC crosswalk*. [Used to align IPUMS OCCSOC with the six-digit SOC codes carried by O\*NET and OEWS.]
+[43] Prediger, D. J. (1982). Dimensions underlying Holland's hexagon: Missing link between interests and occupations? *Journal of Vocational Behavior* 21(3), 259–287.
