@@ -5,16 +5,12 @@ the 220 feature columns predict, and how each variable correlates with the
 axes R1-R6.
 
 Inputs: data/prepared/master_clean.csv, data/prepared/labour_clean.csv,
-        data/prepared/master.csv and data/prepared/labour.csv (to tell
-        published values from filled ones),
         output/pca_rotated/occupation_coordinates.csv
 Output: one CSV per table in output/labour_market_regression/
 
-published() sets the filled values of a variable to missing (observed()), so
-every R2 and correlation is computed on published values. cv_r2() gives the
-five-fold cross-validated R2 of a ridge regression, with the scaler and the
-penalty fitted inside each training fold. Occupations that share a value
-because they share a BLS code or a Census code stay in the same fold
+cv_r2() gives the five-fold cross-validated R2 of a ridge regression, with the
+scaler and the penalty fitted inside each training fold. Occupations that share
+a value because they share a BLS code or a Census code stay in the same fold
 (shared_data_groups()).
 
 main() writes these tables:
@@ -40,8 +36,6 @@ from sklearn.model_selection import GroupKFold
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
-RAW = Path("data/prepared/master.csv")
-RAW_LABOUR = Path("data/prepared/labour.csv")
 MASTER = Path("data/prepared/master_clean.csv")
 LABOUR_CLEAN = Path("data/prepared/labour_clean.csv")
 OUT = Path("output/labour_market_regression")
@@ -52,19 +46,6 @@ ALPHAS = np.logspace(-2, 5, 30)
 # scale and the category percentages of the two working-time items.
 FEATURE_PREFIXES = ("skills_im__", "abilities_im__", "knowledge_im__",
                     "workact_im__", "workctx_cx__", "workctx_ctp__")
-
-# Labour-market variables with the raw columns each is computed from (used to
-# tell published values from filled ones).
-WAGES = ["ext_wage_p10", "ext_wage_median", "ext_wage_p90"]
-LABOUR = {
-    "ext_wage_level_log": WAGES,
-    "ext_wage_disp_p90p10": WAGES,
-    "ext_prestige": ["ext_prestige"],
-    "ext_sep_exit_rate": ["ext_sep_exit_rate"],
-    "ext_sep_transfer_rate": ["ext_sep_transfer_rate"],
-    "ext_union_cov_pct": ["ext_union_cov_pct"],
-    "ext_employment_log": ["ext_employment"],
-}
 
 TARGETS = {
     "ext_prestige": "occupational prestige",
@@ -107,9 +88,7 @@ def shared_data_groups(clean):
 
 def cv_r2(X, y, groups):
     """Out-of-fold R2 of a ridge regression, scaler and penalty fitted in-fold.
-    Each group is in one fold. Rows where y is NaN are left out."""
-    ok = ~np.isnan(y)
-    X, y, groups = X[ok], y[ok], groups[ok]
+    Each group is in one fold."""
     pred = np.empty_like(y)
     for train, test in GroupKFold(5).split(X, y, groups):
         model = make_pipeline(StandardScaler(), RidgeCV(alphas=ALPHAS))
@@ -118,58 +97,28 @@ def cv_r2(X, y, groups):
     return 1 - ((y - pred) ** 2).sum() / ((y - y.mean()) ** 2).sum()
 
 
-def observed(clean, raw, col):
-    """True for occupations whose value of `col` in the clean table rests on a
-    published value, False where clean_master.py or clean_lmv.py filled it in.
-
-    A wage summary counts as published if any of its percentiles is (a wage at
-    the OEWS cap is read from the source). Required education counts as
-    published on either the RL or the RQ scale.
-    """
-    raw = raw.reindex(clean.index)
-    if col in LABOUR:
-        sources = LABOUR[col]
-    elif col.startswith("ete_rl__"):
-        sources = [c for c in raw.columns if c.startswith(("ete_rl__", "ete_rq__"))]
-    elif col.startswith("ete_"):
-        prefix = col.split("__", 1)[0] + "__"
-        sources = [c for c in raw.columns if c.startswith(prefix)]
-    else:
-        sources = [col]
-    return raw[sources].notna().any(axis=1).to_numpy()
-
-
-def published(clean, raw, col):
-    """The clean column with filled-in values set to NaN."""
-    return np.where(observed(clean, raw, col), clean[col].to_numpy(float), np.nan)
-
-
-def ete_by_column(clean, raw, X, groups):
+def ete_by_column(clean, X, groups):
     rows = []
     for col in [c for c in clean.columns if c.startswith("ete_")]:
-        y = published(clean, raw, col)
-        rows.append({"column": col, "occupations": int((~np.isnan(y)).sum()),
-                     "variance": np.nanvar(y), "R2": cv_r2(X, y, groups)})
+        y = clean[col].to_numpy(float)
+        rows.append({"column": col, "variance": y.var(), "R2": cv_r2(X, y, groups)})
     return pd.DataFrame(rows)
 
 
-def descriptives(clean, raw):
-    raw = raw.reindex(clean.index)
+def descriptives(clean):
     title = clean["title"]
     out = []
 
-    emp = raw["ext_employment"].dropna()
-    out += [("employment: occupations with a figure", len(emp)),
-            ("employment: median", emp.median()),
+    emp = clean["ext_employment"]
+    out += [("employment: median", emp.median()),
             ("employment: minimum", emp.min()),
             ("employment: occupation with the minimum", title[emp.idxmin()]),
             ("employment: occupations above one million", int((emp > 1e6).sum())),
             ("employment: those occupations", "; ".join(title[emp[emp > 1e6].index]))]
 
-    se = raw["ext_self_employed_share"].dropna() * 100
+    se = clean["ext_self_employed_share"] * 100
     top = se.sort_values(ascending=False).head(8)
-    out += [("self-employment: occupations with a figure", len(se)),
-            ("self-employment: median %", se.median()),
+    out += [("self-employment: median %", se.median()),
             ("self-employment: mean %", se.mean()),
             ("self-employment: maximum %", se.max()),
             ("self-employment: highest eight",
@@ -179,9 +128,8 @@ def descriptives(clean, raw):
             ("self-employment: corr with log median wage",
              clean["ext_self_employed_share"].corr(clean["ext_wage_level_log"]))]
 
-    un = raw["ext_union_cov_pct"].dropna() * 100     # stored as a share
-    out += [("union: occupations with a figure", len(un)),
-            ("union: median %", un.median()),
+    un = clean["ext_union_cov_pct"] * 100     # stored as a share
+    out += [("union: median %", un.median()),
             ("union: lower quartile %", un.quantile(.25)),
             ("union: upper quartile %", un.quantile(.75)),
             ("union: share below 20%", (un < 20).mean()),
@@ -191,16 +139,13 @@ def descriptives(clean, raw):
     return pd.DataFrame(out, columns=["quantity", "value"])
 
 
-def axes_correlations(clean, raw):
-    """The correlation of each axis with every variable, on published values."""
+def axes_correlations(clean):
+    """The correlation of each axis with every variable."""
     axes = pd.read_csv(AXES, index_col=0).reindex(clean.index)
     names = [c for c in axes.columns if c.startswith("R")]
-    variables = {label: published(clean, raw, col) for col, label in TARGETS.items()}
     rows = []
-    for label, v in variables.items():
-        ok = ~np.isnan(v)
-        rows.append({"variable": label, "occupations": int(ok.sum()),
-                     **{a: np.corrcoef(axes.loc[ok, a], v[ok])[0, 1] for a in names}})
+    for col, label in TARGETS.items():
+        rows.append({"variable": label, **{a: np.corrcoef(axes[a], clean[col])[0, 1] for a in names}})
     return pd.DataFrame(rows)
 
 
@@ -208,15 +153,13 @@ def main():
     # features and labour market side by side, on the rows of the feature matrix
     clean = pd.read_csv(MASTER, index_col="onet_soc").join(
         pd.read_csv(LABOUR_CLEAN, index_col="onet_soc", dtype={"census_code": str}).drop(columns="title"))
-    raw = pd.read_csv(RAW, index_col="onet_soc", low_memory=False).join(
-        pd.read_csv(RAW_LABOUR, index_col="onet_soc", low_memory=False).drop(columns="title"))
     feats = [c for c in clean.columns if c.startswith(FEATURE_PREFIXES)]
     X = clean[feats].to_numpy(float)
     groups = shared_data_groups(clean)
     print(f"[ok] read {len(clean)} occupations, {len(feats)} feature columns, "
           f"{len(np.unique(groups))} groups with shared data")
 
-    ete = ete_by_column(clean, raw, X, groups)
+    ete = ete_by_column(clean, X, groups)
     weighted = (ete["R2"] * ete["variance"]).sum() / ete["variance"].sum()
     ete_summary = pd.DataFrame([
         ("columns", len(ete)),
@@ -228,18 +171,15 @@ def main():
 
     rows = []
     for col, label in TARGETS.items():
-        y = published(clean, raw, col)
-        rows.append({"variable": label, "occupations": int((~np.isnan(y)).sum()),
-                     "R2": cv_r2(X, y, groups)})
+        rows.append({"variable": label, "R2": cv_r2(X, clean[col].to_numpy(float), groups)})
         print(f"[ok] {label}")
-    rows.append({"variable": "education, training and experience (variance-weighted)",
-                 "occupations": int(ete["occupations"].min()), "R2": weighted})
+    rows.append({"variable": "education, training and experience (variance-weighted)", "R2": weighted})
     table = pd.DataFrame(rows).sort_values("R2", ascending=False)
 
     tables = {"r2": table, "ete_summary": ete_summary,
               "ete_by_column": ete.sort_values("R2"),
-              "descriptives": descriptives(clean, raw),
-              "axes_correlations": axes_correlations(clean, raw)}
+              "descriptives": descriptives(clean),
+              "axes_correlations": axes_correlations(clean)}
     OUT.mkdir(parents=True, exist_ok=True)
     for name, frame in tables.items():
         frame.to_csv(OUT / f"{name}.csv", index=False)

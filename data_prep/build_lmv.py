@@ -9,6 +9,7 @@ data/raw/crosswalk/
   2018-occupation-code-list-and-crosswalk.xlsx    Census occupation codes and their SOC codes
   oews_industry_2024.xlsx                         OEWS, employment by occupation and
                                                   3-digit industry, May 2024
+  2010_to_2019_Crosswalk.csv                      O*NET-SOC 2010 codes and their 2019 codes
 and in data/raw/labour market/
   oews_2024.xlsx                                  OEWS national estimates, May 2024
   bls_projections_2024.xlsx                       BLS Employment Projections, tables 1.2 and 1.10
@@ -49,11 +50,14 @@ Joined on bls_code:
                    else that of its sector. cover_btos is the share of the
                    occupation's employment in industries with a rate.
 Joined on onet_soc:
-  load_prestige()  the rating of the occupation's own title (own_rating()).
-                   Without one, the average rating of the titles of its SOC
-                   code. Codes that the file holds as dates are found again from
-                   the SOC title (restore_codes()). The titles in RATED_IN_PARTS
-                   have no code in the file and get the one given there.
+  load_prestige()  occupational prestige. The ratings carry O*NET-SOC 2010
+                   codes, and the crosswalk gives the 2010 occupations behind
+                   each 2019 one. The rating is taken from the first of these
+                   that exists: the 2010 occupation with the same code or the
+                   same title; the mean of the other 2010 occupations, without
+                   "All Other" ones; the mean of the "All Other" ones. The
+                   occupations in RATED_BY_JOB get the mean rating of the jobs
+                   listed there. The rest are left missing.
 Joined on census_code:
   load_union()     union coverage.
   survey_shares()  weighted shares of the workers of each occupation, from
@@ -96,6 +100,7 @@ INDUSTRY_FILE = CROSSWALKS / "oews_industry_2024.xlsx"
 OEWS_FILE = RAW / "oews_2024.xlsx"
 UNION_FILE = RAW / "union_coverage_2024.xlsx"
 PRESTIGE_FILE = RAW / "prestige_2012.csv"
+ONET_CROSSWALK = CROSSWALKS / "2010_to_2019_Crosswalk.csv"
 BLS_FILE = RAW / "bls_projections_2024.xlsx"
 BTOS_SECTORS = RAW / "Sector.xlsx"
 BTOS_SUBSECTORS = RAW / "Subsector.xlsx"
@@ -117,15 +122,12 @@ OEWS_HOURLY_CAP = 115         # the same cap per hour
 FULL_YEAR_HOURS = 2080
 OEWS_NOT_AVAILABLE = {"*", "**", "~"}
 
-PRESTIGE_COLUMNS = {"OPR Job Title": "job", "OPR Job Rating": "ext_prestige",
-                    "ONET SOC 2018 Code": "code", "ONET SOC 2018 Title": "soc_title",
-                    "ONET SOC 2010 Code": "onet_code", "ONET SOC 2010 Title": "onet_title"}
-TITLE_START = 50
-# SOC codes whose rated parts have no code in the ratings file.
-RATED_IN_PARTS = {
-    "Painter": "27-1013", "Sculptor": "27-1013", "Illustrator": "27-1013",
-    "Door-to-Door Sales Worker": "41-9091", "Street Vendor": "41-9091",
-    "Convenience and/or Newsstand Vender": "41-9091",
+# Occupations whose rated jobs have no code in the ratings file.
+RATED_BY_JOB = {
+    "27-1013.00": ["Painter", "Sculptor", "Illustrator"],
+    "27-3043.05": ["Poet", "Songwriter and/or Lyricist", "Other - Creative Writer"],
+    "41-9091.00": ["Door-to-Door Sales Worker", "Street Vendor", "Convenience and/or Newsstand Vender"],
+    "53-1042.01": ["Recycling Coordinators"],
 }
 
 BTOS_QUESTION = "7"           # whether the business uses AI
@@ -224,49 +226,31 @@ def load_union():
     return u.dropna(subset=["census_code"]).drop_duplicates("census_code")
 
 
-def restore_codes(ratings, titles):
-    """The soc6 of each rating whose code a spreadsheet has turned into a date,
-    found by its SOC title in the O*NET list. Titles are compared on their first
-    TITLE_START characters, because the file cuts long ones."""
-    detailed = titles[titles.index.str.endswith(".00")]
-    codes = pd.Series([soc6(code) for code in detailed.index], index=detailed.str[:TITLE_START])
-    restored = ratings["soc_title"].str[:TITLE_START].map(codes[~codes.index.duplicated(keep=False)])
-    if restored.isna().any():
-        sys.exit("[fail] prestige: no code found for "
-                 + "; ".join(ratings.loc[restored.isna(), "soc_title"].astype(str).unique()))
-    return restored
-
-
-def own_rating(ratings, titles):
-    """The rating of each occupation's own title: the rated job with the same
-    title, else the rating listed under the same O*NET title, else the rating
-    listed under the same O*NET code and SOC code. Missing if there is none."""
-    start = titles.str[:TITLE_START]
-    start = start.where(~start.duplicated(keep=False))
-    own = titles.map(ratings.groupby("job")["ext_prestige"].mean())
-    by_title = ratings.groupby(ratings["onet_title"].str[:TITLE_START])["ext_prestige"].mean()
-    own = own.fillna(start.map(by_title))
-    same_code = ratings[ratings["onet_code"].map(soc6) == ratings["soc6"]]
-    by_code = same_code.groupby("onet_code")["ext_prestige"].mean()
-    return own.fillna(pd.Series(titles.index.map(by_code), index=titles.index))
-
-
 def load_prestige():
-    p = pd.read_csv(PRESTIGE_FILE, dtype=str)[list(PRESTIGE_COLUMNS)].rename(columns=PRESTIGE_COLUMNS)
-    p["ext_prestige"] = pd.to_numeric(p["ext_prestige"], errors="coerce")
-    p["soc6"] = p["code"].map(soc6)
-    titles = occupations()["title"]
+    ratings = pd.read_csv(PRESTIGE_FILE, dtype=str)
+    ratings["rating"] = pd.to_numeric(ratings["OPR Job Rating"], errors="coerce")
+    by_code = ratings.groupby("ONET SOC 2010 Code")["rating"].mean()
+    by_job = ratings.groupby("OPR Job Title")["rating"].mean()
 
-    damaged = p["code"].notna() & p["soc6"].isna()
-    p.loc[damaged, "soc6"] = restore_codes(p[damaged], titles)
-    p["soc6"] = p["soc6"].fillna(p["job"].map(RATED_IN_PARTS))
+    links = pd.read_csv(ONET_CROSSWALK, dtype=str)
+    links.columns = ["old_code", "old_title", "onet_soc", "title"]
+    links["ext_prestige"] = links["old_code"].map(by_code)
+    links = links.dropna(subset=["ext_prestige"])
 
-    own = own_rating(p, titles)
-    soc_mean = pd.Series(titles.index.map(soc6), index=titles.index).map(
-        p.groupby("soc6")["ext_prestige"].mean())
-    print(f"[ok] prestige: {damaged.sum()} damaged codes restored, "
-          f"{own.notna().sum()} occupations with a rating of their own")
-    return own.fillna(soc_mean).rename("ext_prestige").rename_axis("onet_soc").reset_index()
+    same = (links["old_code"] == links["onet_soc"]) | (links["old_title"] == links["title"])
+    all_other = links["old_title"].str.contains("All Other")
+    links["choice"] = 2
+    links.loc[all_other, "choice"] = 3
+    links.loc[same, "choice"] = 1
+    first = links.groupby("onet_soc")["choice"].transform("min")
+    prestige = links[links["choice"] == first].groupby("onet_soc")["ext_prestige"].mean()
+
+    for code, jobs in RATED_BY_JOB.items():
+        absent = [job for job in jobs if job not in by_job.index]
+        if absent:
+            sys.exit(f"[fail] prestige: no rating for {absent}")
+        prestige[code] = by_job[jobs].mean()
+    return prestige.reset_index()
 
 
 def load_bls():

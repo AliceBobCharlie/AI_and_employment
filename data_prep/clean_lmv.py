@@ -12,12 +12,14 @@ merge_education() fills the RL columns with the RQ columns, category by
 category; an occupation has values on one of the two scales. is_redundant()
 marks the columns dropped from each set of shares that sums to the whole: the
 highest category of each education, training and experience scale, and the age,
-race and firm-size groups in SHARES_DROPPED.
+race and firm-size groups in SHARES_DROPPED. The columns of UNUSED_PREFIX, the
+importance of a professional certification and of an apprenticeship, are
+dropped too.
 
 fill_gaps() gives every missing cell the mean of its column over the
 occupations in the same SOC major group (major_group()). add_derived() then
-adds the three wage ratios, the log of employment (log1p), the log of the
-median wage, and the p90/p10 ratio under the name ext_wage_disp_p90p10.
+adds the wage ratios p90/p10 (ext_wage_disp_p90p10), p90/p50 and p50/p10, the
+log of employment (log1p) and the log of the median wage.
 
 The codes (CODE_COLUMNS) and the numbers of survey records (prefixes n_ and
 neff_) are carried over unchanged.
@@ -37,6 +39,7 @@ OUT = Path("data/prepared/labour_clean.csv")
 ID_COLUMNS = ["onet_soc", "title"]
 CODE_COLUMNS = ["soc6", "bls_code", "census_code"]
 ETE_PREFIXES = ["ete_rl", "ete_rw", "ete_pt", "ete_oj"]
+UNUSED_PREFIX = "ete_im__"
 SHARES_DROPPED = ["ext_age_16_18_share", "ext_race_white_share", "ext_firm_500_999_share"]
 
 
@@ -101,7 +104,6 @@ def fill_gaps(df, variables):
 def add_derived(df):
     """Add the wage ratios and the log columns."""
     return df.assign(
-        ext_wage_p90p10=df["ext_wage_p90"] / df["ext_wage_p10"],
         ext_wage_p90p50=df["ext_wage_p90"] / df["ext_wage_median"],
         ext_wage_p50p10=df["ext_wage_median"] / df["ext_wage_p10"],
         ext_employment_log=np.log1p(df["ext_employment"]),
@@ -113,10 +115,12 @@ def add_derived(df):
 def clean(df):
     df = merge_education(keep_feature_rows(df))
     redundant = [c for c in df.columns if is_redundant(df, c)]
-    df = df.drop(columns=redundant)
+    unused = columns_with(df, UNUSED_PREFIX)
+    df = df.drop(columns=redundant + unused)
     variables = columns_with(df, "ete_") + columns_with(df, "ext_")
     counts = columns_with(df, "n_") + columns_with(df, "neff_")
-    print(f"[ok] columns: kept {len(variables)} variables, dropped {len(redundant)} redundant categories")
+    print(f"[ok] columns: kept {len(variables)} variables, "
+          f"dropped {len(redundant)} redundant categories and {len(unused)} unused ratings")
 
     df = df[ID_COLUMNS + CODE_COLUMNS + variables + counts].copy()
     df[variables] = df[variables].apply(pd.to_numeric, errors="coerce")
