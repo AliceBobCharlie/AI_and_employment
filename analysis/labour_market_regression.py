@@ -28,8 +28,7 @@ main() writes these tables:
   descriptives       figures on employment, self-employment and union coverage
                      (descriptives()).
   axes_correlations  the correlation of each axis with the variables in
-                     TARGETS and the mean required education category
-                     (education_level(), axes_correlations()).
+                     TARGETS (axes_correlations()).
 """
 
 from pathlib import Path
@@ -192,21 +191,11 @@ def descriptives(clean, raw):
     return pd.DataFrame(out, columns=["quantity", "value"])
 
 
-def education_level(clean, raw):
-    """Mean required-education category, 1-11, from the ETE shares; NaN where
-    the education block was filled in."""
-    cols = {int(c.rsplit("__c", 1)[1]): c for c in clean.columns if c.startswith("ete_rl__")}
-    w = clean[[cols[k] for k in sorted(cols)]].to_numpy(float)
-    level = (w * np.array(sorted(cols))).sum(axis=1) / w.sum(axis=1)
-    return np.where(observed(clean, raw, cols[min(cols)]), level, np.nan)
-
-
 def axes_correlations(clean, raw):
     """The correlation of each axis with every variable, on published values."""
     axes = pd.read_csv(AXES, index_col=0).reindex(clean.index)
     names = [c for c in axes.columns if c.startswith("R")]
     variables = {label: published(clean, raw, col) for col, label in TARGETS.items()}
-    variables["mean required education (ETE categories 1-11)"] = education_level(clean, raw)
     rows = []
     for label, v in variables.items():
         ok = ~np.isnan(v)
