@@ -32,14 +32,26 @@ place the files at these paths:
 
 | source | path in `data/raw/` | used by |
 |---|---|---|
-| [O\*NET 31.0 database](https://www.onetcenter.org/database.html), text format | `onet/db_31_0_text/` | data_prep, analysis |
-| [OEWS national, May 2024](https://www.bls.gov/oes/) | `national_M2024_dl.xlsx` | data_prep |
-| [BLS Employment Projections](https://www.bls.gov/emp/tables.htm), tables 1.2 and 1.10 | `bls_projections.xlsx` | data_prep |
-| BLS National Employment Matrix, CPS-to-SOC crosswalk | `nem-occcode-cps-crosswalk.xlsx` | data_prep |
-| [Union coverage by occupation, 2024](https://www.unionstats.com/) (Hirsch, Macpherson and Even) | `occ_2024.xlsx` | data_prep |
-| Occupational prestige ratings (Smith and Son, GSS 2012) | `OccupationalPrestigeRatings.csv` | data_prep |
-| [IPUMS USA](https://usa.ipums.org/) ACS extract (optional; not redistributable) | `usa_00001.csv` | analysis/acs_young_share.py |
-| Eloundou et al. (2024) occupation-level exposure (optional) | `eloundou_occ_level.csv` | analysis/labour_market_regression.py |
+| [O\*NET 31.0 database](https://www.onetcenter.org/database.html), text format | `onet_31_0/` | data_prep, analysis |
+| [OEWS](https://www.bls.gov/oes/), national estimates, May 2024 | `labour market/oews_2024.xlsx` | data_prep |
+| [OEWS](https://www.bls.gov/oes/), employment by occupation and 3-digit industry, May 2024 | `crosswalk/oews_industry_2024.xlsx` | data_prep |
+| [BLS Employment Projections](https://www.bls.gov/emp/tables.htm) 2024–34, tables 1.2 and 1.10 | `labour market/bls_projections_2024.xlsx` | data_prep |
+| [Census BTOS](https://www.census.gov/hfp/btos/), response estimates by sector and by subsector | `labour market/Sector.xlsx`, `labour market/Subsector.xlsx` | data_prep |
+| [Union coverage by occupation, 2024](https://www.unionstats.com/) (Hirsch, Macpherson and Even) | `labour market/union_coverage_2024.xlsx` | data_prep |
+| [Occupational Prestige Ratings](https://doi.org/10.7910/DVN/G1E4BF) (Hughes et al., 2024) | `labour market/prestige_2012.csv` | data_prep |
+| [IPUMS USA](https://usa.ipums.org/), ACS one-year samples (not redistributable) | `labour market/ipums_acs.csv` | data_prep |
+| the same | `ipums_acs.csv` | analysis/acs_young_share.py |
+| [IPUMS CPS](https://cps.ipums.org/), basic monthly samples (not redistributable) | `labour market/ipums_cps_monthly.csv` | data_prep |
+| [IPUMS CPS](https://cps.ipums.org/), ASEC samples (not redistributable) | `labour market/ipums_cps_asec.csv` | data_prep |
+| [BLS crosswalk](https://www.bls.gov/emp/documentation/crosswalks.htm), National Employment Matrix/SOC to CPS | `crosswalk/bls_crosswalk_cps_soc.xlsx` | data_prep |
+| [Census 2018 occupation code list](https://www.census.gov/topics/employment/industry-occupation/guidance/code-lists.html) and crosswalk | `crosswalk/2018-occupation-code-list-and-crosswalk.xlsx` | data_prep |
+| [BLS crosswalk](https://www.bls.gov/soc/2018/crosswalks.htm), 2010 SOC to 2018 SOC | `crosswalk/soc_2010_to_2018_crosswalk.xlsx` | data_prep |
+| Eloundou et al. (2024), occupation-level exposure | `exposure/occ_level.csv` | data_prep |
+| [OECD AI Capability Gap Index](https://doi.org/10.1787/f3da0f0a-en) (OECD, 2026) | `exposure/OECD_AI_Capability_Gap_Index_public_data.xlsx` | data_prep |
+| the other exposure files named in the docstring of `build_exposure.py` | `exposure/` | data_prep |
+
+IPUMS and unionstats.com require publications that use their data to cite them; the
+paper does.
 
 `data_prep/Readme.md` says which columns are read from each.
 
@@ -78,5 +90,11 @@ else in `output/` is rebuilt by the scripts.
 ## Licence
 
 The code is released under the MIT licence; the text and figures of the
-paper under CC BY 4.0. Data from O\*NET are used under CC BY 4.0
-(USDOL/ETA); the other sources keep their own terms.
+paper under CC BY 4.0. The other data sources keep their own terms.
+
+This repository includes information from the O\*NET® 31.0 Database by the
+U.S. Department of Labor, Employment and Training Administration (USDOL/ETA).
+Used under the [CC BY 4.0 license](https://creativecommons.org/licenses/by/4.0/).
+O\*NET® is a trademark of USDOL/ETA. The authors have modified all or some of
+this information. USDOL/ETA has not approved, endorsed, or tested these
+modifications.
