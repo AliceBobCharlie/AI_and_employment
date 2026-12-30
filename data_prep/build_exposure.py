@@ -72,13 +72,14 @@ The intensities are built from use by task:
                     one.
   use_intensity()   splits the use of each task among the occupations by these
                     shares, adds it up by bls_code, and divides the sum by the
-                    code's share of all employment. A code with no published task
-                    has no value.
+                    code's share of all employment. A code that has tasks, none of
+                    them published, gets 0. A code whose published tasks are all
+                    dropped by work_use() has no value.
 
 from_soc2010() turns values by 2010 SOC code into values by O*NET-SOC code: the
 mean over the 2010 codes that the crosswalk links to the occupation's soc6.
 
-A source whose file is absent is skipped with a warning. No gap is filled.
+A source whose file is absent is skipped with a warning. No other gap is filled.
 """
 
 import sys
@@ -279,12 +280,19 @@ def use_intensity(tasks, occ, name):
     """Share of use at work over share of employment, for automation and augmentation."""
     jobs = employment_shares()
     use = work_use(tasks)
-    d = task_shares(occ, jobs).merge(use.dropna(), left_on="task", right_index=True)
+    listed = task_shares(occ, jobs)
+    d = listed.merge(use.dropna(), left_on="task", right_index=True)
     kept = use.loc[d["task"].unique(), "use"].sum() / use["use"].sum()
     print(f"[ok] Claude {name}: tasks holding {kept:.1%} of the published use are kept")
 
     kinds = ["automation", "augmentation"]
     total = d[kinds].mul(d["share"], axis=0).groupby(d["bls_code"]).sum()
+
+    published = listed.loc[listed["task"].isin(use.index), "bls_code"].unique()
+    unpublished = listed.loc[~listed["bls_code"].isin(published), "bls_code"].unique()
+    total = pd.concat([total, pd.DataFrame(0.0, index=unpublished, columns=kinds)])
+    print(f"[ok] Claude {name}: {len(unpublished)} BLS codes without a published task set to 0")
+
     table = total.div(jobs * 100, axis=0).add_suffix("_intensity")
     return table.reindex(occ["bls_code"]).set_axis(occ.index)
 
