@@ -7,16 +7,13 @@
 //   output/pca_rotated/axis_loadings.csv  one row per feature column, with its
 //       loading on each axis. loadingColumns maps each column to a block
 //       (BLOCKS) and a display name (CTP_NAMES).
-//   output/acs_young_share/acs_young_share.csv  one row per occupation, with
-//       the change in the young-worker share (delta), employment and R1 to R3.
-//       youngColumns reads it.
 //
 // Outputs, drawn into elements of the page:
 //   #plot-space, with the checkboxes in #space-picker and #colour-picker:
-//       drawSpace plots the occupations on one, two or three axes.
+//       drawSpace plots the occupations on one, two or three axes. addTitle
+//       draws the element's data-title at the top of the plot.
 //   .plot-axis[data-axis]: drawAxisFigures plots the loadings and the
 //       occupation scores of the axis named in data-axis.
-//   #plot-young: drawYoung plots delta against R1, R2 and R3.
 //
 // main finds these elements and loads each CSV separately. A CSV that fails to
 // load puts an error message in its own figures only.
@@ -26,11 +23,9 @@
 
   const COORDINATES_URL = "output/pca_rotated/occupation_coordinates.csv";
   const LOADINGS_URL = "output/pca_rotated/axis_loadings.csv";
-  const YOUNG_URL = "output/acs_young_share/acs_young_share.csv";
-  const SIZE_MAX = 16;
   const FONT = '"Source Sans 3", "Helvetica Neue", Arial, sans-serif';
 
-  // Display names of the axes. name: axis figures and #plot-young.
+  // Display names of the axes. name: axis figures.
   // label, high, low: #plot-space.
   const AXIS_NAMES = {
     R1: { name: "Physical against symbolic work", label: "Physical ↔ symbolic", high: "physical", low: "symbolic" },
@@ -157,18 +152,8 @@
 
   // ---------------------------------------------------------------- shared pieces
 
-  // Marker size by area, from d.size; the largest marker is SIZE_MAX pixels.
-  function markerSize(d) {
-    return {
-      size: d.size,
-      sizemode: "area",
-      sizeref: (2 * Math.max(...d.size)) / (SIZE_MAX * SIZE_MAX),
-      sizemin: 1,
-    };
-  }
-
-  // Axis title for the 2-D and 1-D views of #plot-space: the axis key between
-  // its two poles, low pole on the left.
+  // Axis title for the 1-D view of #plot-space: the axis key between its two
+  // poles, low pole on the left.
   function axisTitle(k) {
     const dim = AXIS_NAMES[k];
     return "← " + dim.low + "        " + k + "        " + dim.high + " →";
@@ -260,8 +245,10 @@
   function spaceFigure3d(d, shownAxes, colour, narrow) {
     const [x, y, z] = shownAxes;
     const extent = Math.max(maxAbs(d[x]), maxAbs(d[y]), maxAbs(d[z])) * 1.05;
-    const labelAt = extent * 1.25;
-    const range = [-labelAt * 1.05, labelAt * 1.05];
+    // Distance of the pole labels from the origin. The labels are wider than they
+    // are high, so those of the vertical axis sit closer to its ends.
+    const labelAt = { x: extent * 1.25, y: extent * 1.25, z: extent * 1.1 };
+    const range = [-extent * 1.3, extent * 1.3];
 
     const points = Object.assign(pointsTrace(d), {
       type: "scatter3d",
@@ -272,7 +259,7 @@
     });
 
     // Each axis is drawn as a line through the origin, from -extent to
-    // +extent. Its pole labels sit further out, at -labelAt and +labelAt.
+    // +extent. Its pole labels are centred on -labelAt and +labelAt.
     // The scene's own axes, box and grid are hidden.
     const traces = [points];
     [x, y, z].forEach((k, j) => {
@@ -280,7 +267,7 @@
       const line = { x: [0, 0], y: [0, 0], z: [0, 0] };
       const ends = { x: [0, 0], y: [0, 0], z: [0, 0] };
       line[key] = [-extent, extent];
-      ends[key] = [-labelAt, labelAt];
+      ends[key] = [-labelAt[key], labelAt[key]];
       traces.push(Object.assign({
         type: "scatter3d", mode: "lines",
         line: { color: "#555555", width: 4 },
@@ -289,6 +276,7 @@
       traces.push(Object.assign({
         type: "scatter3d", mode: "text",
         text: ["− " + AXIS_NAMES[k].low + " (" + k + ")", "+ " + AXIS_NAMES[k].high + " (" + k + ")"],
+        textposition: "middle center",
         textfont: { family: FONT, size: 13, color: "#000000" },
         hoverinfo: "skip", showlegend: false,
       }, ends));
@@ -316,21 +304,49 @@
     return { data: traces, layout: layout };
   }
 
-  function axis2d(k) {
-    return {
-      title: { text: axisTitle(k) },
-      zeroline: false,
-      showgrid: false,
-      linecolor: "#000000",
-      ticks: "outside",
-    };
+  // The axes of the 2-D view: two lines that cross at the origin, from -extent to
+  // +extent, with a tick and a number at every whole standard deviation.
+  function axisLines2d(extent) {
+    const ticks = [];
+    for (let v = -Math.floor(extent); v <= extent; v++) if (v !== 0) ticks.push(v);
+    const zeros = ticks.map(() => 0);
+    const numbers = ticks.map((v) => (v < 0 ? "−" : "") + Math.abs(v));
+    const line = (x, y) => ({
+      type: "scatter", mode: "lines", x: x, y: y,
+      line: { color: "#555555", width: 1.5 },
+      hoverinfo: "skip", showlegend: false,
+    });
+    const tickMarks = (x, y, symbol, textposition) => ({
+      type: "scatter", mode: "markers+text", x: x, y: y,
+      marker: { symbol: symbol, size: 7, line: { width: 1.5, color: "#555555" } },
+      text: numbers, textposition: textposition,
+      textfont: { family: FONT, size: 12, color: "#000000" },
+      hoverinfo: "skip", showlegend: false,
+    });
+    return [
+      line([-extent, extent], [0, 0]),
+      line([0, 0], [-extent, extent]),
+      tickMarks(ticks, zeros, "line-ns", "bottom center"),
+      tickMarks(zeros, ticks, "line-ew", "middle left"),
+    ];
   }
 
-  function medianRule(axisRef, value) {
-    const rule = { type: "line", line: { color: "#8c8c8c", width: 1, dash: "dot" }, layer: "below" };
-    return axisRef === "x"
-      ? Object.assign({ xref: "x", yref: "paper", x0: value, x1: value, y0: 0, y1: 1 }, rule)
-      : Object.assign({ xref: "paper", yref: "y", x0: 0, x1: 1, y0: value, y1: value }, rule);
+  // The pole labels of the 2-D view, at the ends of the axes. On a narrow screen
+  // those of the horizontal axis sit above the line, inside its ends.
+  function poleLabels2d(x, y, extent, narrow) {
+    const label = (text, position) => Object.assign({
+      text: text, showarrow: false,
+      font: { family: FONT, size: 13, color: "#000000" },
+    }, position);
+    const low = (k) => "− " + AXIS_NAMES[k].low + " (" + k + ")";
+    const high = (k) => "+ " + AXIS_NAMES[k].high + " (" + k + ")";
+    const beside = narrow ? "bottom" : "middle";
+    return [
+      label(low(x), { x: -extent, y: 0, xanchor: narrow ? "left" : "right", yanchor: beside }),
+      label(high(x), { x: extent, y: 0, xanchor: narrow ? "right" : "left", yanchor: beside }),
+      label(low(y), { x: 0, y: -extent, xanchor: "center", yanchor: "top" }),
+      label(high(y), { x: 0, y: extent, xanchor: "center", yanchor: "bottom" }),
+    ];
   }
 
   // Layout for the 2-D and 1-D views. With a colour axis, the margin is
@@ -344,25 +360,28 @@
     return Object.assign(base, { plot_bgcolor: "#ffffff" }, extra);
   }
 
-  // Two axes: a scatter plot with equal scales and dotted median lines.
+  // Two axes: a scatter plot with equal scales, centred on the origin.
   function spaceFigure2d(d, shownAxes, colour, narrow) {
     const [x, y] = shownAxes;
+    const extent = Math.max(maxAbs(d[x]), maxAbs(d[y])) * 1.05;
     const trace = Object.assign(pointsTrace(d), {
       type: "scatter", mode: "markers",
       x: d[x], y: d[y],
       marker: Object.assign({ size: 6, opacity: colour ? 0.8 : 0.6, line: { width: 0 } },
         markerColour(d, colour, narrow ? "above" : "outside")),
     });
+    // The range leaves room for the pole labels of the vertical axis.
+    const axis = { visible: false, range: [-extent * 1.15, extent * 1.15] };
     const layout = layout2d(colour, narrow, {
-      xaxis: axis2d(x),
-      yaxis: Object.assign(axis2d(y), { scaleanchor: "x", scaleratio: 1 }),
-      shapes: [medianRule("x", median(d[x])), medianRule("y", median(d[y]))],
+      xaxis: Object.assign({}, axis),
+      yaxis: Object.assign({ scaleanchor: "x", scaleratio: 1 }, axis),
+      annotations: poleLabels2d(x, y, extent, narrow),
     });
-    return { data: [trace], layout: layout };
+    Object.assign(layout.margin, { l: 16, b: 16 });
+    return { data: [trace].concat(axisLines2d(extent)), layout: layout };
   }
 
-  // One axis: points along x, spread vertically by spread(), with a dotted
-  // median line.
+  // One axis: points along x, spread vertically by spread().
   function spaceFigure1d(d, shownAxes, colour, narrow) {
     const [x] = shownAxes;
     const trace = Object.assign(pointsTrace(d), {
@@ -372,10 +391,15 @@
         markerColour(d, colour, narrow ? "above" : "outside")),
     });
     const layout = layout2d(colour, narrow, {
-      xaxis: axis2d(x),
+      xaxis: {
+        title: { text: axisTitle(x) },
+        zeroline: false,
+        showgrid: false,
+        linecolor: "#000000",
+        ticks: "outside",
+      },
       // The points fill the middle third of the height.
       yaxis: { visible: false, range: [-1.5, 1.5], fixedrange: true },
-      shapes: [medianRule("x", median(d[x]))],
     });
     return { data: [trace], layout: layout };
   }
@@ -429,12 +453,31 @@
     };
   }
 
+  // Writes the title centred above the plot, as an annotation, and widens the
+  // top margin to make room for it. The font is smaller on a narrow screen.
+  function addTitle(layout, title, narrow) {
+    if (!title) return;
+    const margin = Object.assign({}, layout.margin, { t: layout.margin.t + 44 });
+    layout.margin = margin;
+    // The 3-D scene leaves room for the colour bar, so its centre is not at 0.5.
+    const [left, right] = layout.scene ? layout.scene.domain.x : [0, 1];
+    layout.annotations = (layout.annotations || []).concat({
+      text: title,
+      font: { size: narrow ? 17 : 22 },
+      showarrow: false,
+      x: (left + right) / 2, xref: "paper", xanchor: "center",
+      y: 1, yref: "paper", yanchor: "top", yshift: margin.t - 6,
+    });
+  }
+
   // Draws #plot-space and redraws it with Plotly.react when a checkbox changes.
   function drawSpace(el, axesBox, colourBox, d) {
     let axes = () => DEFAULT_AXES;
     let colour = () => DEFAULT_COLOUR;
     const draw = () => {
-      const fig = spaceFigure(d, axes(), colour(), el.clientWidth < 600);
+      const narrow = el.clientWidth < 600;
+      const fig = spaceFigure(d, axes(), colour(), narrow);
+      addTitle(fig.layout, el.dataset.title, narrow);
       return Plotly.react(el, fig.data, fig.layout, CONFIG);
     };
     if (axesBox) axes = axisPicker(axesBox, draw);
@@ -475,107 +518,6 @@
 
   function clamp(v, lo, hi) {
     return Math.min(Math.max(v, lo), hi);
-  }
-
-  // ---------------------------------------------------------------- #plot-young
-
-  // Turns the rows of acs_young_share.csv with exact_match True into columns:
-  // title, R1 to R3, delta in percentage points, employment, and size
-  // (log employment).
-  function youngColumns(records) {
-    const exact = records.filter((r) => r.exact_match === "True");
-    const col = (k) => exact.map((r) => Number(r[k]));
-    const employment = col("employment");
-    return {
-      title: exact.map((r) => r.title),
-      R1: col("R1"), R2: col("R2"), R3: col("R3"),
-      delta: col("delta").map((v) => v * 100),     // percentage points
-      employment: employment,
-      size: employment.map((e) => Math.log1p(e)),
-    };
-  }
-
-  function correlation(x, y, w) {
-    // Weighted Pearson correlation of x and y with weights w. Rows with a
-    // weight of zero are left out.
-    const keep = x.map((_, i) => i).filter((i) => w[i] > 0);
-    const total = keep.reduce((s, i) => s + w[i], 0);
-    const mean = (v) => keep.reduce((s, i) => s + w[i] * v[i], 0) / total;
-    const mx = mean(x), my = mean(y);
-    let sxy = 0, sxx = 0, syy = 0;
-    keep.forEach((i) => {
-      sxy += w[i] * (x[i] - mx) * (y[i] - my);
-      sxx += w[i] * (x[i] - mx) ** 2;
-      syy += w[i] * (y[i] - my) ** 2;
-    });
-    return sxy / Math.sqrt(sxx * syy);
-  }
-
-  function formatSigned(v) {
-    return (v < 0 ? "−" : "+") + Math.abs(v).toFixed(2);
-  }
-
-  // Three panels, delta against R1, R2 and R3, with a shared y range. Each
-  // panel is headed by the unweighted and the employment-weighted correlation.
-  // The panels sit side by side, or stacked when the element is narrower than
-  // 600 px.
-  function drawYoung(el, d) {
-    const panelAxes = ["R1", "R2", "R3"];
-    const stacked = el.clientWidth < 600;
-    if (stacked) el.classList.add("plot-young-stacked");
-    const ones = d.delta.map(() => 1);
-
-    const traces = [];
-    const annotations = [];
-    const layout = Object.assign(baseLayout(), {
-      plot_bgcolor: "#ffffff",
-      grid: stacked
-        ? { rows: 3, columns: 1, pattern: "independent", ygap: 0.45 }
-        : { rows: 1, columns: 3, pattern: "independent", xgap: 0.08 },
-      margin: { l: 64, r: 16, t: 36, b: 56 },
-    });
-
-    panelAxes.forEach((k, i) => {
-      const n = i === 0 ? "" : String(i + 1);
-      traces.push({
-        type: "scatter", mode: "markers",
-        x: d[k], y: d.delta,
-        xaxis: "x" + n, yaxis: "y" + n,
-        text: d.title,
-        customdata: d.employment,
-        hovertemplate: "<b>%{text}</b><br>" + AXIS_NAMES[k].name + ": %{x:+.2f}" +
-          "<br>Change in young share: %{y:+.1f} pp" +
-          "<br>Employment: %{customdata:,.0f}<extra></extra>",
-        marker: Object.assign(markerSize(d), { color: "#333333", opacity: 0.6, line: { width: 0 } }),
-        showlegend: false,
-      });
-
-      layout["xaxis" + n] = {
-        title: { text: AXIS_NAMES[k].name },
-        zeroline: false, showgrid: false,
-        linecolor: "#000000", ticks: "outside",
-      };
-      layout["yaxis" + n] = {
-        title: { text: i === 0 || stacked ? "Change in young share (pp)" : "" },
-        zeroline: true, zerolinecolor: "#8c8c8c", zerolinewidth: 1,
-        showgrid: false,
-        linecolor: "#000000", ticks: "outside",
-      };
-      if (i > 0) layout["yaxis" + n].matches = "y";
-
-      const r = correlation(d[k], d.delta, ones);
-      const rw = correlation(d[k], d.delta, d.employment);
-      annotations.push({
-        xref: "x" + n + " domain", yref: "y" + n + " domain",
-        x: 0, y: 1.02, xanchor: "left", yanchor: "bottom",
-        showarrow: false, align: "left",
-        text: "r = " + formatSigned(r) + "   weighted " + formatSigned(rw),
-        font: { family: FONT, size: 13, color: "#000000" },
-      });
-    });
-    layout.annotations = annotations;
-
-    return Plotly.newPlot(el, traces, layout, CONFIG);
   }
 
   // ---------------------------------------------------------------- .plot-axis
@@ -755,26 +697,12 @@
     drawAxisFigures(axisPlots, d);
   }
 
-  // Loads acs_young_share.csv and draws #plot-young.
-  async function drawYoungFigure(young) {
-    if (!young) return;
-    let d;
-    try {
-      d = youngColumns(await loadCsv(YOUNG_URL));
-    } catch (err) {
-      showError([young], "The figure data could not be loaded (" + err.message + "). " + LOAD_HELP);
-      return;
-    }
-    drawYoung(young, d);
-  }
-
   function main() {
     const space = document.getElementById("plot-space");
     const axesBox = document.getElementById("space-picker");
     const colourBox = document.getElementById("colour-picker");
-    const young = document.getElementById("plot-young");
     const axisPlots = [...document.querySelectorAll(".plot-axis[data-axis]")];
-    const targets = [space, young].filter(Boolean).concat(axisPlots);
+    const targets = [space].filter(Boolean).concat(axisPlots);
     if (!targets.length) return;
 
     if (typeof Plotly === "undefined") {
@@ -783,7 +711,6 @@
     }
 
     drawCoordinateFigures(space, axesBox, colourBox, axisPlots);
-    drawYoungFigure(young);
   }
 
   if (document.readyState === "loading") {

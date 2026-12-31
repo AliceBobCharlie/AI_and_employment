@@ -18,14 +18,13 @@ Interactive plot of all the occupations. Tick up to three axes to choose the bas
 of the space. The default is the three-dimensional space spanned by the three main
 axes, R1, R2 and R3. Drag to rotate the plot and view it from different angles;
 hold Ctrl or ⌘ and scroll to zoom. Tick two axes or one for a two- or
-one-dimensional plot. Move the mouse over a point to see its occupation and its
+one-dimensional plot. In the one-dimensional plot, the points are spread vertically
+only to keep them apart, and their height has no meaning. Move the mouse over a point to see its occupation and its
 coordinates on all six dimensions. To show a fourth dimension as the colour of the
 points, tick one of the colour boxes below the axes.
 
-## The occupation space {#space}
-
 ```{=html}
-<figure class="plot-figure">
+<figure class="plot-figure" id="space">
   <div class="plot-pickers">
     <fieldset class="plot-controls plot-picker" id="space-picker">
       <legend>Axes (tick one to three)</legend>
@@ -35,6 +34,7 @@ points, tick one of the colour boxes below the axes.
     </fieldset>
   </div>
   <div class="plot plot-space" id="plot-space" role="img"
+       data-title="The occupational space"
        aria-label="Scatter plot of 910 occupations on one to three of the six axes, chosen with the boxes above, and optionally coloured by one axis. By default R1, R2 and R3, coloured by R4."></div>
   <figcaption>Figure 5.8: interactive scatter plot of the occupational
   space.</figcaption>

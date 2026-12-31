@@ -1174,13 +1174,15 @@ nothing beyond them can be recovered as structure from 910 occupations.
 We now have six dimensions, and every occupation can be treated as a point in this
 six-dimensional space. We can visualise the space and see where every occupation
 lies in it. Since a space of more than three dimensions cannot be visualised, we
-take three-dimensional slices of the six-dimensional space and visualise those.
+take three-dimensional projections of the six-dimensional space and visualise those.
 Figure 5.8 is an interactive plot of all the occupations. The checkboxes above it
 choose the basis of the space, up to three axes. The default is the
 three-dimensional space spanned by the three main axes, R1, R2 and R3. The
 three-dimensional plot can be dragged, zoomed (hold Ctrl or ⌘ and scroll)
 and rotated, so that it can be viewed from different angles. If only two axes or
-one are chosen, the plot is two- or one-dimensional. Moving the mouse over a point
+one are chosen, the plot is two- or one-dimensional. In the one-dimensional plot, the
+points are spread vertically only to keep them apart, and their height has no
+meaning. Moving the mouse over a point
 shows its occupation and its coordinates on all six dimensions, which makes it easy
 to see where different occupations lie. We also provide an option to visualise a
 fourth dimension as the colour of the points, in the single-choice boxes below the
@@ -1188,7 +1190,7 @@ first set. The plot can be viewed in
 [[full screen](figures.html#space)]{.content-visible when-format="html"}[[full screen](https://alicebobcharlie.github.io/AI_and_employment/figures.html#space)]{.content-visible when-format="typst"}.
 
 ```{=html}
-<figure class="plot-figure">
+<figure class="plot-figure" style="margin-top: 0">
   <div class="plot-pickers">
     <fieldset class="plot-controls plot-picker" id="space-picker">
       <legend>Axes (tick one to three)</legend>
@@ -1198,243 +1200,15 @@ first set. The plot can be viewed in
     </fieldset>
   </div>
   <div class="plot plot-space" id="plot-space" role="img"
+       data-title="The occupational space"
        aria-label="Scatter plot of 910 occupations on one to three of the six axes, chosen with the boxes above, and optionally coloured by one axis. By default R1, R2 and R3, coloured by R4."></div>
   <figcaption>Figure 5.8: interactive scatter plot of the occupational
   space.</figcaption>
 </figure>
 ```
 
-The figure shows that occupations do not form clusters. They are spread
-continuously through a roughly spherical region, and no direction is empty, in the
-space or in any slice of it.
-
-#### Which part of the occupational space is most substitutable
-
-The analysis returns three axes: physical intensity, judgement, and
-person-facing work. The number was not chosen. It follows from the resampling
-criterion of Section 5.3, which retains a component only where an independent
-half of the occupations reproduces it, and the fourth candidate component fails
-that test by a wide margin. That the answer happens to be three is convenient
-rather than designed: three dimensions can be drawn, and every occupation in the
-dataset can be placed in a single figure and located by eye.
-
-
-
-The space is the one drawn in Figure 5.8. Occupations fill it rather than
-gathering into groups, there is no region of concentration,
-and no partition of them into types is supported by the data. This matters for
-how the rest of the discussion should be read. Any boundary drawn in this space
-— including the quadrants used below — is a device for description, not a
-division that exists in the labour market.
-
-##### What we cannot establish
-
-The question the figure invites is which direction corresponds to greater
-substitutability. We are not able to answer it from data, and it is worth being
-precise about why.
-
-Brynjolfsson, Chandar and Chen [41] find that the employment effects of
-generative AI appear first not in dismissals of existing workers but in reduced
-hiring of new entrants, and that within firms the employment of workers aged 22
-to 25 in the most affected occupations declined relative to that of their older
-colleagues. This pattern is itself relevant to the institutional argument of
-Section 5.8: an employer who will not dismiss an incumbent may simply not
-replace one who leaves, and the constraint that produces this asymmetry is
-contractual and reputational rather than technical.
-
-<!-- TODO (31.0): the figures in this paragraph and Figure 5.9 were computed
-against the release 30.2 axes. Rerun acs_young_share.py with the IPUMS extract
-and update the variance share, the correlations and the extreme occupations;
-output/acs_young_share/acs_young_share.csv also needs regenerating and committing. -->
-Following that logic, we examined the change in the share of workers aged 22 to
-25 within occupations in the American Community Survey between 2022 and 2024.
-About 60 percent of the cross-occupational variance in that change is real
-rather than sampling noise, so the measure is not simply too noisy to carry any
-signal. But its correlations with all three axes are below 0.2 in absolute
-value, they change sign between the unweighted and employment-weighted
-specifications, and the occupations at the extremes are not coherent: the
-largest declines include exercise trainers, social workers and bakers, which no
-account of language-model capability would place at the front of the queue.
-
-```{=html}
-<figure class="plot-figure">
-  <div class="plot plot-young" id="plot-young" role="img"
-       aria-label="Three scatter plots of the change in the share of workers aged 22 to 25 within each occupation, 2022 to 2024, against the physical intensity, judgement and person-facing axes."></div>
-  <figcaption>Figure 5.9: change in the share of workers aged 22 to 25
-  within each occupation, 2022 to 2024, in percentage points, against each axis.
-  American Community Survey; occupations whose survey code matches a single
-  SOC code only. Each panel gives the correlation unweighted and weighted by
-  employment. Marker size is log employment<span class="web-only">; hover for the
-  occupation</span>.</figcaption>
-</figure>
-```
-
-Three things stand between the data and an answer. The alignment between survey
-occupation codes and O\*NET is imperfect, and the aggregated codes in the survey
-broadcast one value across several occupations. Employment responds to a great
-deal besides technology — industrial policy, interest rates, trade, and the
-post-pandemic reallocation of labour — and none of these is orthogonal to
-position in the occupational space, since the sectors they act on are
-themselves concentrated in parts of it. And the period since GPT-4 became
-available in 2023 is short: two annual observations cannot distinguish a trend
-from a fluctuation. We report the null rather than a weak positive reading of
-it, and regard the question as not yet answerable with public data.
-
-##### Our conjecture
-
-What follows is a conjecture assembled from the capability literature. It is not
-a result of this paper, and we set it out as a hypothesis the coordinate system
-makes precise enough to test once suitable data exists.
-
-**Physical intensity.** Progress in robotics has lagged progress in language
-models, and the OECD's capability assessment [11] places the largest remaining gaps
-between current systems and occupational requirements in manipulation and
-robotic intelligence, describing these as the domains likely to prove most
-stubborn. Deployment compounds the gap: a language model reaches a worker
-through software that is already installed, whereas a robot requires physical
-installation, reconfiguration of the workplace and capital expenditure per site.
-In the short term this should make physically intensive occupations less
-substitutable than symbolic ones. In the longer term the argument depends
-entirely on the trajectory of robotics, on which we take no position.
-
-**Judgement.** The procedural end of this axis should be more
-exposed than the end requiring autonomous judgement, which is the standard
-reading of the task literature. But the margin is narrowing. Capability
-evaluations on unstructured, long-horizon work report rapid improvement —
-GDPval [10] finds frontier model performance on real occupational deliverables
-improving roughly linearly over time and approaching expert quality on some
-tasks — so an advantage that rests on judgement being hard is an advantage with
-a shrinking half-life.
-
-**Person-facing work.** Occupations involving direct engagement with people
-should be less substitutable than purely technical ones, and the OECD assessment
-again finds social interaction among the largest remaining gaps. We would add a
-distinction the capability framing does not make: what resists substitution at
-this pole is not only the difficulty of the interaction but the requirement that
-a person be present and accountable for it, which a capability measure does not
-register.
-
-If this conjecture holds — that is, if the positive pole of each axis is the
-less substitutable one — then the least substitutable occupations are those
-positive on all three, and the most substitutable are those negative on all
-three.
-
-| occupation | physical intensity | judgement | person-facing |
-|----------------------------------------------------|----------------|----------------|----------------|
-| **Positive on all three axes** (112 occupations) | | | |
-| Detectives and Criminal Investigators | +1.14 | +1.10 | +2.32 |
-| First-Line Supervisors of Firefighting and Prevention Workers | +1.60 | +1.05 | +1.90 |
-| Nurse Anesthetists | +1.02 | +1.65 | +1.21 |
-| Anesthesiologists | +0.91 | +1.93 | +1.69 |
-| First-Line Supervisors of Police and Detectives | +0.95 | +0.87 | +2.34 |
-| Oral and Maxillofacial Surgeons | +0.84 | +1.35 | +1.22 |
-| First-Line Supervisors of Passenger Attendants | +0.92 | +0.84 | +2.08 |
-| Airfield Operations Specialists | +0.99 | +0.82 | +1.10 |
-| First-Line Supervisors of Material-Moving Machine and Vehicle Operators | +0.82 | +0.89 | +1.35 |
-| First-Line Supervisors of Landscaping, Lawn Service, and Groundskeeping Workers | +1.60 | +0.81 | +1.16 |
-| **Negative on all three axes** (69 occupations) | | | |
-| Proofreaders and Copy Markers | −1.93 | −1.72 | −1.53 |
-| Poets, Lyricists and Creative Writers | −2.09 | −0.97 | −1.27 |
-| Court Reporters and Simultaneous Captioners | −1.51 | −1.63 | −0.88 |
-| Billing and Posting Clerks | −1.63 | −1.25 | −0.86 |
-| Payroll and Timekeeping Clerks | −1.61 | −0.82 | −0.92 |
-| Models | −1.76 | −3.62 | −0.82 |
-| Fine Artists, Including Painters, Sculptors, and Illustrators | −0.78 | −1.01 | −1.72 |
-| Craft Artists | −0.75 | −1.14 | −1.62 |
-| Manicurists and Pedicurists | −1.31 | −2.43 | −0.74 |
-| Bookkeeping, Accounting, and Auditing Clerks | −1.44 | −0.81 | −0.73 |
-
-: The 10 occupations furthest into each of the two corners {#tbl-corners}
-
-::: {.table-note}
-An occupation's depth into a corner is the smallest of its three coordinates, taken with the corner's sign, so an occupation ranks high only if it is far from zero on every axis at once. Coordinates are in standard deviations.
-:::
-
-##### The occupations the corners do not describe
-
-Most occupations are not in a corner, and the interesting ones are those whose
-coordinates point in different directions. These are the cases a single index
-cannot represent, and they are the reason for building a coordinate system
-rather than another index.
-
-The example raised in Section 1 can now be answered. Software engineering sits
-near the symbolic pole of physical intensity — almost nothing in the work
-requires a body — and on the technical side of the person-facing axis. Both
-place it among the more substitutable occupations. But on judgement it is
-internally divided in a way its single position on the axis conceals: the work
-contains procedural components, such as implementing well-specified
-functionality, that sit near the procedural pole, and components requiring
-autonomous judgement about architecture and trade-offs that sit near the other.
-An occupational average places software engineering in the middle of an axis
-along which its constituent work is spread from one end to the other.
-
-The plausible consequence is not that the occupation is replaced or spared, but
-that it separates. Work at the procedural end is substitutable on all three
-axes at once and has no institutional protection; work at the judgement end
-retains a defence on one axis. Entry-level positions, which are composed
-disproportionately of the former, would be absorbed first, while senior
-positions persist and may become more valuable as the scarce complement to an
-abundant capability — the mechanism Autor and Thompson [39] describe, in which
-automation raises wages where it removes the less expert part of a job and
-lowers them where it removes the expert part. The outcome is a widening gap
-within a single occupational title rather than the disappearance of the title.
-
-This reasoning generalises. Wherever an occupation's internal dispersion along an
-axis is large relative to its position on that axis, the occupational average is
-a poor description, and the effect of substitution will be to separate the
-occupation rather than to move it.
-
-##### Reading the two-dimensional sections
-
-Any two axes can be plotted against each other, giving three planes, and any
-subset of occupations can be shown in them. Each plane admits a reading of its
-quadrants. We give one as an illustration, and it is the plane on which the
-conjecture above has the most to say.
-
-<!-- TODO (six axes): Figure 6.3, the menu of two-dimensional sections, has
-been removed. Figure 5.8 draws any pair of axes as a plane when two are ticked.
-Rewrite this subsection to point there. -->
-
-
-**Low physical intensity, low judgement — exposed on both counts.** Work that
-demands little of the body and little in the way of decisions has a defence on
-neither axis. Under the conjecture this is the most substitutable region of the
-space, and it is where routine clerical and data-handling work sits.
-
-**High physical intensity, low judgement — reprieved rather than protected.**
-The work is procedural, which offers no defence, but it requires physical
-capability that current systems do not have and that would need installed
-hardware to supply. The protection is real but contingent: it rests entirely on
-the state of robotics and on the capital cost of deployment, and it expires if
-either changes. Assemblers, material movers and machine operators sit here.
-
-**Low physical intensity, high judgement — protected on one axis, and unevenly.**
-Symbolic work requiring autonomous judgement has a defence, but only on the
-judgement axis, and that defence is not distributed evenly within an occupation.
-This is the software engineering case set out above: the occupation's position
-on the judgement axis is an average over work spread along most of it, and
-substitution acts on the lower end first. The expected pattern is not the
-removal of the occupation but the erosion of its entry-level positions and a
-concentration of employment in the roles where judgement is genuinely required.
-
-**High physical intensity, high judgement — protected on both counts.** Work
-that requires both a capable body and autonomous decisions is defended on two
-axes at once, and under the conjecture this is the most secure region.
-Electricians, aircraft mechanics, millwrights and firefighters sit here. It is
-worth noting how poorly this region is described by the conventional contrast
-between manual and cognitive work, which would place these occupations on the
-manual side and infer substitutability from that alone.
-
-One caution about reading any single plane. A two-dimensional section is a
-projection, and it merges occupations that the third axis separates. The exposed
-quadrant of this plane, in particular, contains two kinds of work that the plane
-cannot distinguish: symbolic routine work such as data entry, and low-skill
-in-person service such as dishwashing or food preparation. Both make small
-demands of physical capability — the latter requires a body to be present but
-not a capable one — and both are procedural. They are nevertheless exposed to
-different technologies on different timescales, and what separates them is
-position on the person-facing axis. The three planes should be read together
-rather than any one taken as the summary.
+The figure shows that occupations fill a roughly spherical region, and that no
+direction is empty, in the space or in any projection of it.
 
 #### The relation to published substitution measures
 
