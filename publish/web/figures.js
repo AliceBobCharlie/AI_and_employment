@@ -207,15 +207,14 @@
 
   // ---------------------------------------------------------------- #plot-space
 
-  // The occupation points. Hover shows the title, the SOC major group, and the
-  // score on each plotted axis and on the colour axis.
-  function pointsTrace(d, shownAxes, colour) {
-    const shown = colour && !shownAxes.includes(colour) ? shownAxes.concat(colour) : shownAxes;
-    const lines = shown.map((k, i) =>
+  // The occupation points. Hover shows the title, the SOC major group and the
+  // score on each of the six axes.
+  function pointsTrace(d) {
+    const lines = AXES.map((k, i) =>
       k + " " + AXIS_NAMES[k].label.toLowerCase() + ": %{customdata[" + (i + 1) + "]:+.2f}");
     return {
       text: d.title,
-      customdata: d.title.map((_, i) => [d.group[i]].concat(shown.map((k) => d[k][i]))),
+      customdata: d.title.map((_, i) => [d.group[i]].concat(AXES.map((k) => d[k][i]))),
       hovertemplate: "<b>%{text}</b><br>%{customdata[0]}<br>" + lines.join("<br>") + "<extra></extra>",
       showlegend: false,
     };
@@ -264,7 +263,7 @@
     const labelAt = extent * 1.25;
     const range = [-labelAt * 1.05, labelAt * 1.05];
 
-    const points = Object.assign(pointsTrace(d, shownAxes, colour), {
+    const points = Object.assign(pointsTrace(d), {
       type: "scatter3d",
       mode: "markers",
       x: d[x], y: d[y], z: d[z],
@@ -348,7 +347,7 @@
   // Two axes: a scatter plot with equal scales and dotted median lines.
   function spaceFigure2d(d, shownAxes, colour, narrow) {
     const [x, y] = shownAxes;
-    const trace = Object.assign(pointsTrace(d, shownAxes, colour), {
+    const trace = Object.assign(pointsTrace(d), {
       type: "scatter", mode: "markers",
       x: d[x], y: d[y],
       marker: Object.assign({ size: 6, opacity: colour ? 0.8 : 0.6, line: { width: 0 } },
@@ -366,7 +365,7 @@
   // median line.
   function spaceFigure1d(d, shownAxes, colour, narrow) {
     const [x] = shownAxes;
-    const trace = Object.assign(pointsTrace(d, shownAxes, colour), {
+    const trace = Object.assign(pointsTrace(d), {
       type: "scatter", mode: "markers",
       x: d[x], y: d[x].map((_, i) => spread(i, 1)),
       marker: Object.assign({ size: 6, opacity: colour ? 0.8 : 0.6, line: { width: 0 } },

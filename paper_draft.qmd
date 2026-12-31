@@ -1171,9 +1171,21 @@ nothing beyond them can be recovered as structure from 910 occupations.
 
 ### 5.6 How does this influence substitution?
 
-We have identified six axes, and every occupation in the data can be placed in
-the space they span. Six dimensions cannot be drawn at once, so Figure 5.8 shows
-up to three of them at a time, with a fourth as colour if wanted.
+We now have six dimensions, and every occupation can be treated as a point in this
+six-dimensional space. We can visualise the space and see where every occupation
+lies in it. Since a space of more than three dimensions cannot be visualised, we
+take three-dimensional slices of the six-dimensional space and visualise those.
+Figure 5.8 is an interactive plot of all the occupations. The checkboxes above it
+choose the basis of the space, up to three axes. The default is the
+three-dimensional space spanned by the three main axes, R1, R2 and R3. The
+three-dimensional plot can be dragged, zoomed (hold Ctrl or ⌘ and scroll)
+and rotated, so that it can be viewed from different angles. If only two axes or
+one are chosen, the plot is two- or one-dimensional. Moving the mouse over a point
+shows its occupation and its coordinates on all six dimensions, which makes it easy
+to see where different occupations lie. We also provide an option to visualise a
+fourth dimension as the colour of the points, in the single-choice boxes below the
+first set. The plot can be viewed in
+[[full screen](figures.html#space)]{.content-visible when-format="html"}[[full screen](https://alicebobcharlie.github.io/AI_and_employment/figures.html#space)]{.content-visible when-format="typst"}.
 
 ```{=html}
 <figure class="plot-figure">
@@ -1187,28 +1199,14 @@ up to three of them at a time, with a fourth as colour if wanted.
   </div>
   <div class="plot plot-space" id="plot-space" role="img"
        aria-label="Scatter plot of 910 occupations on one to three of the six axes, chosen with the boxes above, and optionally coloured by one axis. By default R1, R2 and R3, coloured by R4."></div>
-  <figcaption>Figure 5.8: the 910 occupations on the six axes.
-  <span class="web-only">Three ticked axes span the space, two a plane and one
-  a line, whose vertical spread only separates the points; ticked axes are
-  taken in order from R1 to R6. Any one axis can be chosen as the colour, or
-  none. Dotted lines in the plane and the line mark the medians.</span>
-  <span class="print-only">R1, R2 and R3 span the space and R4 is the colour.
-  The web version of the paper, at
-  <a href="https://alicebobcharlie.github.io/AI_and_employment/">alicebobcharlie.github.io/AI_and_employment</a>,
-  draws any one to three of the axes, coloured by any one.</span>
-  Each axis is named by its + pole and its − pole.
-  <span class="web-only">Drag to rotate; hold ⌘ or Ctrl and scroll to zoom;
-  hover for the occupation.</span>
-  <a class="plot-fullscreen" href="figures.html#space">Open full screen</a></figcaption>
+  <figcaption>Figure 5.8: interactive scatter plot of the occupational
+  space.</figcaption>
 </figure>
 ```
 
-The first thing the figure shows is what Section 5.2 established numerically: the
-distribution is continuous. Occupations fill the space rather than gathering into
-groups, there is no region of concentration, and no partition of them into types
-is supported by the data. Which regions of the space are most exposed to
-substitution is the subject of the rest of this section; the figure is the coordinate system,
-not the answer.
+The figure shows that occupations do not form clusters. They are spread
+continuously through a roughly spherical region, and no direction is empty, in the
+space or in any slice of it.
 
 #### Which part of the occupational space is most substitutable
 

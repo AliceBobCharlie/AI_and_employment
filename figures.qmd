@@ -14,9 +14,13 @@ page-layout: custom
 
 # Figures {.figure-page-title}
 
-The 910 occupations of the paper, on the six axes recovered from O\*NET.
-The coordinates are in [`output/pca_rotated/occupation_coordinates.csv`](output/pca_rotated/occupation_coordinates.csv), one row
-per occupation.
+Interactive plot of all the occupations. Tick up to three axes to choose the basis
+of the space. The default is the three-dimensional space spanned by the three main
+axes, R1, R2 and R3. Drag to rotate the plot and view it from different angles;
+hold Ctrl or ⌘ and scroll to zoom. Tick two axes or one for a two- or
+one-dimensional plot. Move the mouse over a point to see its occupation and its
+coordinates on all six dimensions. To show a fourth dimension as the colour of the
+points, tick one of the colour boxes below the axes.
 
 ## The occupation space {#space}
 
@@ -32,12 +36,8 @@ per occupation.
   </div>
   <div class="plot plot-space" id="plot-space" role="img"
        aria-label="Scatter plot of 910 occupations on one to three of the six axes, chosen with the boxes above, and optionally coloured by one axis. By default R1, R2 and R3, coloured by R4."></div>
-  <figcaption>Figure 5.8: the six-axis space. Three ticked axes span
-  the space, two a plane and one a line, whose vertical spread only separates
-  the points; ticked axes are taken in order from R1 to R6. Any one axis can
-  be chosen as the colour, or none. Dotted lines in the plane and the line mark
-  the medians. Each axis is named by its + pole and its − pole. Drag to rotate;
-  hold ⌘ or Ctrl and scroll to zoom; hover for the occupation.</figcaption>
+  <figcaption>Figure 5.8: interactive scatter plot of the occupational
+  space.</figcaption>
 </figure>
 ```
 
