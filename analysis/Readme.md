@@ -1,8 +1,8 @@
 # analysis
 
-The analyses of the feature matrix and of the labour-market variables. All
-of them read the tables in `data/prepared/` built by `data_prep/`. Each
-script writes to `output/<script name>/`.
+The analyses of the feature matrix, of the labour-market variables and of
+the measures of AI exposure. All of them read the tables in `data/prepared/`
+built by `data_prep/`. Each script writes to `output/<script name>/`.
 
 ## Order and dependencies
 
@@ -18,13 +18,13 @@ python analysis/residual_structure.py [onet dir]  # master_clean, spectra, O*NET
                                                   #   -> residual_structure/
 python analysis/labour_market_regression.py  # master, labour, master_clean, labour_clean, axes
                                              #   -> labour_market_regression/orthogonality.xlsx
-python analysis/acs_young_share.py           # IPUMS extract or its aggregate, axes, labour_clean
-                                             #   -> acs_young_share/acs_young_share.csv
+python analysis/exposure_regression.py       # exposure, young_worker_share, master_clean,
+                                             #   labour_clean, axes -> exposure_regression/
 ```
 
-`master`, `master_clean`, `labour` and `labour_clean` are the tables in
-`data/prepared/`; "axes" and "loadings" are the two files in
-`output/pca_rotated/`; "spectra" is
+`master`, `master_clean`, `labour`, `labour_clean`, `exposure` and
+`young_worker_share` are the tables in `data/prepared/`; "axes" and
+"loadings" are the two files in `output/pca_rotated/`; "spectra" is
 `output/resampling_stability/resampled_spectra.npz`. Output folders are in
 `output/`.
 
@@ -45,9 +45,6 @@ python analysis/acs_young_share.py           # IPUMS extract or its aggregate, a
   `residual_structure.py` stops.
 - `validate_axes.py` also reads `output/skillscape/skill_clusters.csv` from
   `supplementary/skillscape.py`, if it is there.
-- `acs_young_share.py` builds its occupation-year aggregate,
-  `data/prepared/young_share.csv`, from the IPUMS extract the first time and
-  reuses it afterwards.
 
 ## What each script answers
 
@@ -60,7 +57,7 @@ python analysis/acs_young_share.py           # IPUMS extract or its aggregate, a
 | `check_curvature.py` | Are R1-R3 related non-linearly? Are R4-R6 curvature of R1-R3? Is each of PC7 to PC `k_max` a non-linear function of PC1-6? |
 | `residual_structure.py` | How much of the variance beyond PC6 is rating error, curvature of PC1-6, local signal and remainder? Which occupations make up the heaviest tail? |
 | `labour_market_regression.py` | How much of each labour-market variable can the feature columns predict? |
-| `acs_young_share.py` | Where in the space did the share of young workers change between 2022 and 2024? |
+| `exposure_regression.py` | How do the measures of AI exposure, and the change in the share of workers aged 22–25, relate to R1-R6 and to one another? |
 
 `check_curvature.py` tests curvature component by component and at the
 boundaries between groups; the share of all variance beyond PC6 that is
@@ -84,7 +81,7 @@ Defined once and imported elsewhere:
 
 - `pca_rotated.py`: the paths (`MASTER`, `OUTDIR`, `AXES`, `LOADINGS`), used
   by every analysis script except `labour_market_regression.py` and
-  `acs_young_share.py`; the
+  `exposure_regression.py`; the
   feature columns (`FEATURE_PREFIXES`), `SEED`, and `load_and_prep`,
   `varimax`, `rotate_group`, `rotate_groups`, `group_scores`. Its last
   section holds helpers used only by other scripts: `standardize`, `eigen`,
@@ -94,6 +91,7 @@ Defined once and imported elsewhere:
   `variants_experiment.py`), `found_groups`, `load_spectra`, `STABLE_THRESH`.
 - `check_curvature.py`: `block_r2` and `oof_predictions`, used by
   `residual_structure.py`.
+- `labour_market_regression.py`: `cv_r2`, used by `exposure_regression.py`.
 
 ## Conventions
 

@@ -33,13 +33,14 @@ place the files at these paths:
 | source | path in `data/raw/` |
 |---|---|
 | [O\*NET 31.0 database](https://www.onetcenter.org/database.html), text format | `onet_31_0/` |
+| [O\*NET 30.2 database](https://www.onetcenter.org/db_releases.html), text format: Task Statements and Task Ratings | `onet_30_2/` |
 | [OEWS](https://www.bls.gov/oes/), national estimates, May 2024 | `labour market/oews_2024.xlsx` |
 | [OEWS](https://www.bls.gov/oes/), employment by occupation and 3-digit industry, May 2024 | `crosswalk/oews_industry_2024.xlsx` |
 | [BLS Employment Projections](https://www.bls.gov/emp/tables.htm) 2024–34, tables 1.2 and 1.10 | `labour market/bls_projections_2024.xlsx` |
 | [Census BTOS](https://www.census.gov/hfp/btos/), response estimates by sector and by subsector | `labour market/Sector.xlsx`, `labour market/Subsector.xlsx` |
 | [Union coverage by occupation, 2024](https://www.unionstats.com/) (Hirsch, Macpherson and Even) | `labour market/union_coverage_2024.xlsx` |
 | [Occupational Prestige Ratings](https://doi.org/10.7910/DVN/G1E4BF) (Hughes et al., 2024) | `labour market/prestige_2012.csv` |
-| [IPUMS USA](https://usa.ipums.org/), ACS one-year samples (not redistributable) | `labour market/ipums_acs.csv`, and a copy at `ipums_acs.csv` |
+| [IPUMS USA](https://usa.ipums.org/), ACS one-year samples (not redistributable) | `labour market/ipums_acs.csv` |
 | [IPUMS CPS](https://cps.ipums.org/), basic monthly samples (not redistributable) | `labour market/ipums_cps_monthly.csv` |
 | [IPUMS CPS](https://cps.ipums.org/), ASEC samples (not redistributable) | `labour market/ipums_cps_asec.csv` |
 | [BLS crosswalk](https://www.bls.gov/emp/documentation/crosswalks.htm), National Employment Matrix/SOC to CPS | `crosswalk/bls_crosswalk_cps_soc.xlsx` |
@@ -75,13 +76,12 @@ Seeds are fixed, so every run gives the same results.
 
 ## Committed outputs
 
-Four files in `output/` are committed, because the paper draws on them and
+Three files in `output/` are committed, because the paper draws on them and
 no Python runs when it is built:
 
 - `output/pca_rotated/occupation_coordinates.csv` and
   `output/pca_rotated/axis_loadings.csv`
 - `output/resampling_stability/subspace_stability.png`
-- `output/acs_young_share/acs_young_share.csv`
 
 After re-running the scripts that write them, commit them again. Everything
 else in `output/` is rebuilt by the scripts.

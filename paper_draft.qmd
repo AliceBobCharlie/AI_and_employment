@@ -240,7 +240,7 @@ measures in the database are two importance ratings, of a job-related
 professional certification and of an apprenticeship. We take the view that this
 group is not a description of the work, and introduce it in Section 4.3 with the
 other labour-market variables and the market part of the Content Model; Section
-5.7 gives the evidence that led us there.
+5.8 gives the evidence that led us there.
 
 ### 4.2 Scales and missing values of the occupational features
 
@@ -366,7 +366,7 @@ this out by repeating the clustering on the leading 10 components. For
 regression, the width does bite. With 220 predictors against 910 observations,
 ordinary least squares fits the training folds almost exactly and generalises
 arbitrarily, returning large negative cross-validated R² values. The regressions
-of Section 5.7 therefore use ridge, whose penalty is what makes the estimate
+of Section 5.8 therefore use ridge, whose penalty is what makes the estimate
 meaningful in this shape, with the scaler fitted inside each fold.
 
 The final matrix, of 910 occupations, is as follows.
@@ -447,7 +447,7 @@ rank order and every correlation it takes part in unchanged; the distribution
 the decomposition sees is the distribution O\*NET published, in common units.
 
 Standardised matrices are not stored. Each analysis standardises its own, because
-the cross-validated regressions of Section 5.7 must fit the scaler within
+the cross-validated regressions of Section 5.8 must fit the scaler within
 training folds only, and a matrix standardised once in advance would carry
 test-fold information into every estimate built on it.
 
@@ -1210,104 +1210,420 @@ first set. The plot can be viewed in
 The figure shows that occupations fill a roughly spherical region, and that no
 direction is empty, in the space or in any projection of it.
 
-#### The relation to published substitution measures
+The natural next question is which part of the occupational space is easier to
+substitute, and how the axes relate to substitution.
 
-<!-- TODO (31.0): the Eloundou rows of @tbl-substitution-measures are recomputed on the 31.0
-axes (alpha measures). Every OECD figure in this section -- the correlation of
--0.211, the OECD row of @tbl-substitution-measures, the domain correlations and the OECD's own
-PCA -- still comes from the release 30.2 axes and occupation set and needs the
-OECD file to recompute. -->
-A coordinate system is useful if measures built independently of it can be
-located within it. We projected two published measures onto the axes. They
-disagree with one another — their occupational scores correlate −0.211 — and the
-disagreement resolves into a statement about which axis each is tracking.
+Let us first look at what the literature says. Robots can do only 2 percent of physical
+work in unstructured environments, and another 22 percent in structured human workplaces
+[18]. Their cost does not seem to pay yet either, since they are cheaper than workers
+for only 0.3 percent of all work [18]. Physical occupations therefore face large
+obstacles both at the first step, whether AI can do the work, and at the second, whether
+it is profitable. Symbolic occupations, by contrast, are open to generative AI, which is
+software. It is expensive to train, but cheap to run once it is trained. This is similar
+to the later stage of the productivity J-curve [49], when the infrastructure has already
+been built, so the obstacles may be smaller. The literature also shows that people still
+have a social preference for humans in some work for people. For example, they prefer
+human to robotic labour more strongly for products with symbolic value [22].
 
-Eloundou et al. [7] label O\*NET task statements according to whether access
-to a large language model would halve the time required, and aggregate to
-occupations. The OECD AI Capability Gap Index [11] compares nine capability
-domains demanded by an occupation against what current systems can do, and sums
-the nine gaps; a small gap denotes high substitutability, so we reverse its sign
-for comparability.
+We can therefore expect R1 and R3 to be negatively related to substitution. R2 is hard
+to predict. In the earlier age of automation, theory held that only routine tasks could
+be automated, and abstract problem-solving could not [24]. AI has now probably crossed
+this line [38], so R2 is a question that we need to study. Complex tasks are still
+harder for AI, which means larger models, more tokens and more agents. They are also
+harder for humans, and take more working hours and wages. It is therefore hard to say
+which side has the comparative advantage. R4 to R6 explain little variance and their
+meaning is not stable enough, so their relations with substitution are for reference
+only. If we were satisfied with this conjecture, however, we would have only the
+conclusion of a literature review. Data analysis is still needed.
 
-| measure | physical intensity | judgement | person-facing |
+As stated above, we do not have the resources to ask industry experts to assess AI
+on different kinds of task, as GDPval [10] did. Nor do we want to generate such
+assessments with generative AI, because that would introduce bias we cannot control.
+But we can still learn how the six dimensions relate to substitution indirectly, by
+regressing the substitution that has already happened on them.
+
+Data of this kind are very hard to find. AI needs large complementary investments, so
+substitution may lag behind capability [49]. Brynjolfsson, Chandar and Chen [41] have
+not observed large-scale substitution. They find only that employment of workers aged
+22–25 in highly exposed occupations has fallen behind that of their less exposed
+peers, mainly through reduced hiring. We therefore cannot regress on employment data
+directly. We have to find data on the use of AI, where substitution may show before it
+reaches whole occupations.
+
+The observed exposure published by Anthropic [1] may be what we need. It infers from
+conversations with Claude which tasks users complete with it, derives how far each task
+is substituted, and aggregates the tasks to occupations through O\*NET. Its publisher is
+one of the largest providers of generative AI in the United States, so the data are
+representative to some degree. Compared with the original Anthropic Economic Index [12],
+it gives automated use more weight than augmentative use, and it is aggregated to
+occupations. It cannot reflect all providers, since others may serve business that
+Anthropic does not, nor applications beyond generative AI, such as robots and embodied
+AI. It is still the best data we can obtain.
+
+The approach of Brynjolfsson, Chandar and Chen [41] may be another way. Where
+unemployment cannot be observed clearly, we can instead regress the fall in the share of
+young workers in each occupation. Unfortunately, this is hard to do. Their original data
+are not public, and the only sources open to us are the ACS [74] and the CPS [73], each
+with its own problems. The CPS is published up to 2026, so it does cover the change in
+the share of young workers since the breakthrough of generative AI in 2023. But it
+interviews the same person up to eight times, so many records are repeats and the
+effective sample is small. An accurate estimate requires averaging over several years,
+which hides the change from year to year. In a single year, the median occupation has
+only 8 to 10 workers aged 22–25 in the sample, and sampling error explains about 100
+percent of the differences between occupations in how the share changed from 2022 to 2026. The ACS
+has a much larger sample and is more reliable, but it is published only up to 2024.
+Given the lag in substitution, it may not fully reflect how the labour market has
+changed since the breakthrough of generative AI. We still run the regression on both
+sources to gain more information, but its error is large and it can serve only as a
+reference.
+
+This section contains two experiments. The first regresses observed exposure, and two
+measures that we built ourselves from Anthropic's data, on the six dimensions. The
+second regresses the change in the share of young workers in each occupation, from
+before to after the breakthrough of generative AI, on the same six dimensions. Because
+of its larger error, the second is for reference only.
+
+We begin with the first experiment. Observed exposure is built as follows [1]. Each
+conversation or API call is assigned to an O\*NET task. Educational and personal
+conversations are excluded, and every API call counts as work and as automation. A task
+counts as covered if it has at least 100 work-related uses and Eloundou et al. [7] rate
+it feasible (β ≥ 0.5). A covered task scores 0.5 plus half of its automation share, and
+any other task scores 0. The exposure of an occupation is the mean of its task scores,
+weighted by the time spent on each task.
+
+The filter on β may introduce bias. The ratings of Eloundou et al. are themselves a
+theoretical estimate and cannot be treated as ground truth, so tasks that they rate
+infeasible, but that people do use AI for, are ignored. As a result, observed exposure
+has a correlation of about 0.7 with the scores of Eloundou et al. The threshold of 100
+uses and the weight of one half on augmentative use are also somewhat arbitrary,
+although the authors report that the choice of threshold has little effect on the
+results. Another problem is that observed exposure considers only coverage, and not the
+amount of use. Once a task passes the threshold, any amount of use counts the same.
+
+We are concerned that these problems distort the data. Besides regressing observed
+exposure, we therefore also tried to calculate a measure of the actual intensity of
+automation from the data that Anthropic publishes [87], as another target variable.
+Unfortunately, the published data treat tasks with little use as missing, so the problem
+of the threshold is not solved but made worse.
+
+We call this measure automation intensity, and calculate it in five steps. First, we
+calculate the actual use of each task in the three sources that Anthropic publishes,
+which are Claude chat, the API and Claude Code. The sources do not contain the actual
+amount of use, so we calculate with shares. The automated use of a task is its share of
+all use, multiplied by the share of that use that is work and by the share that is
+automation. For the API, we set the share of work to 1, as the original study does.
+Second, we group the use of tasks by occupation. If several occupations list the same
+task, its use is divided among them in proportion to their demand for it, which is their
+employment multiplied by the frequency of the task. In practice this division is rarely
+needed, because most tasks belong to a single occupation. Third, we add up the use of
+all the tasks of an occupation, which gives its total automated use. Fourth, we divide
+this total by the occupation's total amount of work, which is the sum of the frequencies
+of its tasks multiplied by its employment. This gives its rate of automated use. Fifth,
+we take the mean of the occupation's scores from the three sources. This assumes that
+the three sources are of similar size, which may not be true. Anthropic does not publish
+the total number of requests in each, so we cannot take a weighted mean, and this is the
+best we can do.
+
+In theory, this formula gives exactly how much of an occupation's work is automated, up
+to a common scale. In practice, the precision of the data causes serious errors. The
+first cause is that O\*NET's record of tasks is far from complete, and many common tasks
+are listed by only one or two occupations. For example, answering customer inquiries has
+a huge amount of use, but all of it is assigned to locker room, coatroom and dressing
+room attendants, which makes their intensity extremely high. The second cause is that
+the data do not include all use of AI, especially use outside Anthropic.
+
+This shows us why the original study adopted a filter such as that of Eloundou et al.
+Although it looks hard to justify, it can remove these mismatched tasks. Whatever its
+purpose, the filter still introduces bias, so we do not use it. Instead, we use a cap.
+The rate of automated use of a single task, which is its use divided by the number of
+times the task is done, cannot exceed the 95th percentile of the tasks in the same
+source. This removes the problem of very common tasks being assigned to one small
+occupation, and brings down extreme values such as that of the locker room attendants.
+Even so, we do not know where the use above the cap should go, so the measure
+systematically underestimates the other occupations that should have had the task. The
+reason is that O\*NET does not record the task for them, and this cannot be repaired.
+
+We find that the measure still has an error after the cap. It systematically
+overestimates occupations with few workers. The recorded use of many occupations is
+incomplete, and we find that use is unrelated to employment. Of two occupations with the
+same use, the larger one has the larger denominator and is therefore at a disadvantage.
+
+Despite these two problems, the design of the measure holds in theory, and the errors
+come from the data. We therefore keep its construction, and add a more robust measure,
+automation coverage, as a comparison. It uses the automation share of each task in place
+of its amount of automated use, and is essentially observed exposure without the filter
+of Eloundou et al. In the later calculations, we also find that these errors do not
+affect the direction in which the main axes act.
+
+The correlation with the scores of Eloundou et al. is 0.37 for automation intensity and
+0.61 for automation coverage. The correlation with observed exposure is 0.43 and 0.71.
+The O\*NET features explain 20 percent and 45 percent of their variance. This shows that
+the two measures do contain independent information.
+
+The results of the regressions are as follows. Because our six axes are orthogonal, the
+regression coefficients are essentially equal to the correlations.
+
+| axis | poles | observed exposure | automation intensity | automation coverage |
+|---|---|---|---|---|
+| R1 | (+) physical, (−) symbolic | −0.55\*\*\* | −0.23\*\*\* | −0.46\*\*\* |
+| R2 | (+) complex, (−) simple | +0.17\*\*\* | +0.15\*\*\* | +0.18\*\*\* |
+| R3 | (+) people, (−) artefacts | −0.18\*\*\* | −0.27\*\*\* | −0.19\*\*\* |
+| R4 | (+) hands-on, (−) field | −0.11\*\*\* | −0.04\* | −0.09\*\*\* |
+| R5 | (+) standardised, (−) open-ended | +0.13\*\*\* | −0.01 | +0.11\*\*\* |
+| R6 | (+) commercial, (−) individual | +0.02 | −0.07\* | +0.05\* |
+
+: Regression of the three measures on the six axes (standardised coefficients; \*\*\* p < 0.001, \*\* p < 0.01, \* p < 0.05; standard errors clustered by BLS code) {#tbl-exposure-regression}
+
+The results show that R1 is negatively related to all three measures, R2 positively and
+R3 negatively, and that all of these relations are highly significant. In other words,
+the usage data support the view that AI is at present automating work that is complex,
+symbolic and concerned with artefacts. This result may be biased. Claude is itself
+generative AI, so its use cannot reflect the use of robots, and it may inherently
+underestimate physical occupations. According to the literature on how robots are used
+at present [18], however, the result is broadly in line with reality. Even if the
+result really is caused by this bias, robots existed before, and the current
+breakthrough in AI is mainly in generative AI, so it would be satisfactory enough to
+understand generative AI alone.
+
+Next comes the experiment on the share of young workers in the ACS and the CPS. As
+stated above, the ACS has a larger sample and a smaller sampling error, while the CPS is
+more recent but has a larger sampling error. @tbl-young-samples gives the sample sizes
+and errors of the two.
+
+| survey | period | workers per occupation | of whom aged 22–25 | standard deviation of the change | sampling error of the change |
+|---|---|---|---|---|---|
+| ACS | 2022–2024 | 1,034.5 / 1,033 | 63 / 60 | 2.77 | 2.26 |
+| CPS | 2022–2026 | 137 / 125.5 | 10 / 8 | 5.70 | 5.82 |
+
+: Sample size and error of the two surveys (workers are medians over Census occupations, first year / last year; the change is that of the share of workers aged 22–25, in percentage points) {#tbl-young-samples}
+
+We first calculate the relation with the exposure scores of Eloundou et al. [7], to see
+whether our data really contain the signal that Brynjolfsson, Chandar and Chen [41]
+describe. Like them, we use the scores rated by GPT-4, and compare the two most exposed
+fifths of occupations with the other three. In the ACS, the correlation between exposure
+and the change in the share from 2022 to 2024 is −0.09, and the share fell by 0.56
+percentage points more in the more exposed occupations than in the less exposed ones. In
+the CPS, the correlation from 2022 to 2026 is −0.10, and the share fell by 0.93
+percentage points more. This shows that the ACS data from 2022 to 2024 contain a signal
+that the share of young workers fell in some exposed occupations, although it is rather
+weak. The CPS data from 2022 to 2026 also contain such a signal, and it is also rather
+weak. In the earlier periods, by contrast, there is almost no such trend. The
+correlation is −0.04 in the ACS from 2019 to 2022 and +0.01 in the CPS from 2020 to
+2022, and the differences are only −0.07 and +0.09 percentage points.
+
+We were curious whether other measures of substitution would give the same result. We
+therefore tried observed exposure and our own two measures. In the ACS, all three show a
+similar relation. In the CPS, apart from the GPT-4 scores of Eloundou et al., similar results
+also appear from 2020 to 2022. This may be further evidence that the CPS is noisy. The
+ACS data from 2022 to 2024 can therefore be used for the regression, and the CPS data
+from 2022 to 2026 serve as a comparison. Note that for automation intensity in the CPS
+from 2022 to 2026, the correlation and the difference between the groups have opposite
+signs. This may be a bias caused by the mismatched tasks, which lead to small
+occupations being overestimated. @tbl-young-measures gives the results of the same
+experiment with each measure.
+
+| measure | ACS, 2022–2024 | ACS, 2019–2022 | CPS, 2022–2026 | CPS, 2020–2022 |
+|---|---|---|---|---|
+| Eloundou et al., GPT-4 ratings | −0.09 / −0.56 | −0.04 / −0.07 | −0.10 / −0.93 | +0.01 / +0.09 |
+| observed exposure | −0.09 / −0.26 | −0.05 / −0.07 | −0.08 / −0.82 | −0.04 / −0.50 |
+| automation intensity | −0.04 / −0.32 | −0.03 / +0.12 | −0.04 / +0.16 | −0.05 / −0.43 |
+| automation coverage | −0.07 / −0.39 | −0.03 / +0.04 | −0.03 / −0.39 | −0.04 / −0.42 |
+
+: Change in the share of workers aged 22–25 and four measures of substitution (correlation / difference in the change between the two most exposed fifths of occupations and the other three, in percentage points) {#tbl-young-measures}
+
+We regress the change in the share of young workers in the ACS and in the CPS on the six
+dimensions. The results are as follows.
+
+| axis | poles | ACS, 2022–2024 | CPS, 2022–2026 |
 |---|---|---|---|
-| Eloundou, human annotators | −0.582 / −0.551 | **+0.323** / +0.215 | 0.053 / 0.020 |
-| Eloundou, GPT-4 annotations | −0.395 / −0.351 | 0.037 / 0.061 | −0.208 / −0.367 |
-| OECD total, sign reversed | 0.123 / −0.176 | **−0.601** / −0.722 | −0.406 / −0.434 |
+| R1 | (+) physical, (−) symbolic | +0.10 | +0.08 |
+| R2 | (+) complex, (−) simple | −0.05 | +0.00 |
+| R3 | (+) people, (−) artefacts | −0.04 | +0.07 |
+| R4 | (+) hands-on, (−) field | +0.04 | −0.01 |
+| R5 | (+) standardised, (−) open-ended | +0.07 | −0.07 |
+| R6 | (+) commercial, (−) individual | −0.02 | +0.02 |
 
-: Correlations with the axes (unweighted / employment-weighted) {#tbl-substitution-measures}
+: Regression of the change in the share of workers aged 22–25 on the six axes (standardised coefficients; a negative coefficient means that the share fell more towards the positive pole; standard errors clustered by Census occupation code; no coefficient reaches p < 0.05) {#tbl-young-regression}
 
-The two agree that substitutability rises towards the symbolic pole of physical
-intensity. On judgement they point in opposite directions: Eloundou's measure
-makes the more demanding occupations more substitutable, the OECD's makes them
-less. The conflict is not one of magnitude to be split by taking an average of
-the two; the instruments are not estimating the same quantity.
+The results support the view that symbolic occupations are easier to substitute and
+physical occupations harder, but the relation is weak. The results for R2 and R3,
+however, do not agree between the ACS and the CPS. We consider the ACS results more
+reliable, because their error is smaller. All of these results serve only as a reference.
 
-##### Where the OECD index loses a dimension
+If physical, simple and people-related occupations are hard to substitute, and symbolic,
+complex and artefact-related occupations are easier, @tbl-easiest and @tbl-hardest list
+some representative occupations that are the easiest and the hardest to substitute.
 
-The OECD measure is constructed multidimensionally, and in that respect its
-design resembles ours: nine capability domains, each assessed separately against
-occupational requirements. It is only at the final step that the nine are summed
-into a total. That step is where the dimensionality is lost, and the loss is
-visible in our coordinates.
+| occupation | R1 | R2 | R3 | R4 | R5 | R6 |
+|----------------------------------|-----------|-----------|-----------|-----------|-----------|-----------|
+| Operations Research Analysts | −1.26 | +1.21 | −1.78 | −0.13 | −0.87 | +0.08 |
+| Bioinformatics Scientists | −1.20 | +1.17 | −2.06 | +0.70 | −0.79 | −1.95 |
+| Industrial Ecologists | −1.05 | +0.96 | −1.52 | −0.75 | −1.19 | −0.33 |
+| Database Architects | −1.06 | +0.88 | −1.73 | +0.18 | +0.12 | 0.00 |
+| Cost Estimators | −1.13 | +0.79 | −1.30 | −0.57 | +0.11 | +1.25 |
+| Engineering Teachers, Postsecondary | −0.78 | +1.39 | −1.00 | +0.29 | −1.67 | +0.49 |
+| Investment Fund Managers | −1.32 | +0.87 | −0.75 | −0.82 | +0.60 | +0.08 |
+| Sales Engineers | −1.03 | +0.95 | −0.71 | −0.53 | +0.22 | +0.93 |
+| Architectural and Civil Drafters | −0.68 | +0.64 | −1.12 | −0.08 | −0.01 | +1.16 |
+| Wind Energy Engineers | −0.64 | +0.86 | −1.49 | −0.59 | −0.38 | +0.94 |
 
-Six of the nine domains — language, social interaction, problem solving,
-creativity, metacognition, and knowledge, learning and memory — correlate
-positively with physical intensity, between 0.31 and 0.56. The remaining three —
-vision, manipulation and robotic intelligence — correlate negatively, between
-−0.43 and −0.64. Summing them cancels the axis: the total index correlates 0.12
-with physical intensity unweighted and −0.18 weighted, against domain-level
-correlations three to five times larger in absolute value. What survives
-aggregation is the judgement axis, on which six domains agree in sign. A measure
-built as multidimensional therefore arrives, after summation, at close to a
-single statement about cognitive demand, with its physical dimension
-arithmetically removed.
+: Ten representative occupations that are symbolic, complex and artefact-related {#tbl-easiest}
 
-The asymmetry that produces this is a property of the domain list rather than of
-the labour market. Six of nine domains concern cognitive capability and three
-concern embodied capability, so an unweighted sum gives the cognitive side twice
-the representation. The consequence is not that the physical domains are scored
-wrongly but that their contribution is outvoted before it reaches the total.
+| occupation | R1 | R2 | R3 | R4 | R5 | R6 |
+|----------------------------------|-----------|-----------|-----------|-----------|-----------|-----------|
+| Shuttle Drivers and Chauffeurs | +0.81 | −0.87 | +1.04 | −1.73 | +0.94 | −0.93 |
+| Flight Attendants | +0.74 | −0.64 | +2.25 | −0.30 | +0.57 | −1.10 |
+| Highway Maintenance Workers | +1.66 | −0.60 | +0.80 | −1.05 | +0.27 | +0.39 |
+| Transportation Security Screeners | +0.57 | −0.91 | +0.93 | +0.78 | +0.69 | −1.48 |
+| Roofers | +1.90 | −0.66 | +0.51 | 0.00 | −0.75 | +1.08 |
+| Railroad Brake, Signal, and Switch Operators and Locomotive Firers | +1.63 | −0.86 | +0.48 | −1.47 | +0.50 | −1.03 |
+| Athletes and Sports Competitors | +0.80 | −0.42 | +1.23 | −0.72 | −1.36 | +0.53 |
+| Veterinary Assistants and Laboratory Animal Caretakers | +0.38 | −0.71 | +0.83 | +1.76 | +0.70 | +0.16 |
+| Embalmers | +0.50 | −0.36 | +1.14 | +0.01 | +1.03 | −0.52 |
+| Meat, Poultry, and Fish Cutters and Trimmers | +0.69 | −1.02 | +0.35 | +1.13 | +0.45 | +1.28 |
 
-The nine domains are also less independent than their number suggests. Applied
-to the 879 occupations they cover, their own principal components place 55
-percent of variance in the first and 22 percent in the second; the participation
-ratio gives an effective dimensionality of 2.7. The correlation matrix shows
-why: the six cognitive domains correlate with one another between 0.69 and 0.94
-— problem solving and metacognition at 0.94 are nearly the same variable — and
-the three embodied domains between 0.62 and 0.80, with the two groups negatively
-related. Nine domains carry between two and three independent directions. A sum
-over nine correlated quantities weights those directions by how many domains
-happen to represent each, which is a decision about the taxonomy rather than a
-measurement of the occupation.
+: Ten representative occupations that are physical, simple and people-related {#tbl-hardest}
 
-##### A limitation the two measures share with ours
+### 5.7 The relation to published substitution measures
 
-The OECD domains are defined against human capability — the measure is described
-as grounded in human abilities, and its domains are drawn from a structured
-framework of human cognitive, social and physical capacities. This is the same
-assumption we identified in Section 2 as a limitation of our own approach: there
-is no guarantee that the dimensions along which human requirements vary are the
-dimensions along which machine difficulty varies. Our framework and the OECD's
-are exposed to it equally. We note it here not as a criticism of theirs but to
-be clear that locating their measure in our space does not resolve the problem
-for either.
+Now that we have the six axes, we can look at how they relate to other measures of
+substitution, and so learn what these measures capture and where they disagree with one
+another.
 
-##### Why these two and not others
+Our measures include the five used by the U.S. Bureau of Labor Statistics [88], which are
+the AIOE [5], the β of Eloundou et al. [7], the measure of Eisfeldt et al. [70], the
+measure of Microsoft [71] and observed exposure [1]. They also include the index of the
+OECD [11]. @tbl-measure-correlations gives the correlations of these measures with one
+another, and with our own two measures.
 
-Two further measures were considered and not used. The GDPval task-level results [10]
-are the most direct capability measurement available, but the published release
-covers 44 occupations of the 910 and the per-occupation scores are not released
-as data. The Anthropic Economic Index [12] records actual usage rather than judgement
-and carries an automation-versus-augmentation distinction that is otherwise
-scarce, but it is keyed to tasks rather than occupations: in our matching, the
-median occupation had a single task in common with it, and occupation-level
-ratios computed from one or two tasks degenerate towards zero or one. Results
-from it move substantially depending on how tasks are aggregated and how
-thinly-covered occupations are handled, which is not a defect of the source but
-a limit on what it can support at the occupational level.
+| measure | (1) | (2) | (3) | (4) | (5) | (6) | (7) | (8) |
+|----------------------------|---------|---------|---------|---------|---------|---------|---------|---------|
+| (1) AIOE | 1.00 | 0.83 | 0.78 | 0.67 | −0.37 | 0.54 | 0.24 | 0.47 |
+| (2) Eloundou et al., β | 0.83 | 1.00 | 0.87 | 0.70 | −0.14 | 0.66 | 0.37 | 0.61 |
+| (3) Eisfeldt et al., total | 0.78 | 0.87 | 1.00 | 0.68 | −0.09 | 0.68 | 0.39 | 0.63 |
+| (4) Microsoft | 0.67 | 0.70 | 0.68 | 1.00 | −0.13 | 0.58 | 0.31 | 0.54 |
+| (5) OECD | −0.37 | −0.14 | −0.09 | −0.13 | 1.00 | −0.01 | 0.04 | 0.02 |
+| (6) observed exposure | 0.54 | 0.66 | 0.68 | 0.58 | −0.01 | 1.00 | 0.43 | 0.71 |
+| (7) automation intensity | 0.24 | 0.37 | 0.39 | 0.31 | 0.04 | 0.43 | 1.00 | 0.55 |
+| (8) automation coverage | 0.47 | 0.61 | 0.63 | 0.54 | 0.02 | 0.71 | 0.55 | 1.00 |
 
-### 5.7 Labour-market regression
+: Correlations between the measures (unweighted; each pair uses the occupations that have a value in both; the β of Eloundou et al. is rated by GPT-4) {#tbl-measure-correlations}
+
+The table shows that the measure of Eisfeldt et al. is not only built in the same way as
+that of Eloundou et al., but also highly correlated with it, so there is no need to study
+it. Most of the measures are positively correlated with one another, while the OECD's is
+negatively correlated with most of the others or unrelated to them. We will see why
+below.
+
+Next, we project all the measures onto our six dimensions, to see what they measure. The
+results are in @tbl-measure-axes.
+
+| measure | R1: (+) physical, (−) symbolic | R2: (+) complex, (−) simple | R3: (+) people, (−) artefacts | R4: (+) hands-on, (−) field | R5: (+) standard&shy;ised, (−) open-ended | R6: (+) commer&shy;cial, (−) individual | R², six axes | R², all O\*NET |
+|---------------|----------|----------|----------|----------|-------------|------------|-------|-------|
+| AIOE | −0.75\*\*\* | +0.58\*\*\* | +0.02 | −0.10\*\*\* | +0.12\*\*\* | −0.05\*\*\* | 0.92 | 0.95 |
+| Eloundou et al., β | −0.67\*\*\* | +0.46\*\*\* | −0.11\*\*\* | −0.15\*\*\* | +0.23\*\*\* | −0.03 | 0.76 | 0.82 |
+| OECD | +0.11\*\*\* | −0.56\*\*\* | −0.45\*\*\* | 0.00 | +0.38\*\*\* | +0.18\*\*\* | 0.71 | 0.84 |
+| Microsoft | −0.65\*\*\* | +0.24\*\*\* | −0.09\*\*\* | −0.21\*\*\* | −0.03 | −0.02 | 0.53 | 0.63 |
+| observed exposure | −0.55\*\*\* | +0.17\*\*\* | −0.18\*\*\* | −0.11\*\*\* | +0.13\*\*\* | +0.02 | 0.39 | 0.53 |
+| automation intensity | −0.23\*\*\* | +0.15\*\*\* | −0.27\*\*\* | −0.04\* | −0.01 | −0.07\* | 0.15 | 0.20 |
+| automation coverage (comparison) | −0.46\*\*\* | +0.18\*\*\* | −0.19\*\*\* | −0.09\*\*\* | +0.11\*\*\* | +0.05\* | 0.30 | 0.45 |
+
+: Regression of the measures on the six axes (standardised coefficients; \*\*\* p < 0.001, \*\* p < 0.01, \* p < 0.05; standard errors clustered by BLS code; the last column is the cross-validated R² of a ridge regression) {#tbl-measure-axes}
+
+We can see that the AIOE is explained almost entirely by the O\*NET features. As stated
+above, it is an early measure that lacks experiments and is built rather arbitrarily.
+This result confirms that it contains little experimental data and is relatively
+unreliable, so we do not discuss it further.
+
+The two theoretical measures, β and the OECD's, are explained by the O\*NET features to a
+larger degree, and the four observed measures to a smaller degree. This is because the
+two theoretical measures are determined almost entirely by O\*NET. In β, even the ability
+of AI is rated by a generative model from O\*NET's descriptions of the tasks. In the
+OECD's measure, generative models rate what each occupation requires from O\*NET data, and
+the level of AI is the same for all occupations.
+
+Among the four observed measures, those of Microsoft and observed exposure do not measure
+exactly the same thing, but their projections on the six axes are broadly the same.
+Because the Microsoft measure is based on less use of AI, we consider observed exposure
+more reliable.
+
+We find that most of the measures, including the theoretical β of Eloundou et al., are
+negative on R1, positive on R2 and negative on R3. In other words, they lead to the same
+conclusion as observed exposure, that symbolic, complex and artefact-related occupations
+are easier to substitute. Note, however, that a theoretical measure cannot be treated as
+ground truth, so we did not use β in the regressions of the previous section.
+
+The OECD's measure differs clearly from the others, being positive on R1 and negative on
+R2. In fact, it measures something different. Below we explain how it is built and why it
+differs.
+
+The OECD's index is built from several dimensions, just like ours. The difference is that
+it finally collapses the dimensions into a single index. In each of nine domains of
+human capability, it measures the gap between the ability of AI and what the occupation
+requires, and then adds up the gaps, weighted by importance. The ability of AI comes from
+the OECD's own AI Capability Indicators. Since the ability of AI is the same for all
+occupations, the result essentially reflects how the requirements in O\*NET differ
+between occupations. @tbl-oecd-domains shows how the score in each domain
+relates to our axes.
+
+| domain | R1: (+) physical, (−) symbolic | R2: (+) complex, (−) simple | R3: (+) people, (−) artefacts | R4: (+) hands-on, (−) field | R5: (+) standardised, (−) open-ended | R6: (+) commercial, (−) individual |
+|--------------------|-----------|-----------|-----------|-----------|--------------|-------------|
+| language | +0.55\*\*\* | −0.45\*\*\* | −0.31\*\*\* | +0.12\*\*\* | +0.31\*\*\* | +0.14\*\*\* |
+| social interaction | +0.48\*\*\* | −0.38\*\*\* | −0.62\*\*\* | +0.05\*\*\* | +0.21\*\*\* | +0.06\*\*\* |
+| problem solving | +0.38\*\*\* | −0.62\*\*\* | −0.41\*\*\* | +0.11\*\*\* | +0.28\*\*\* | +0.08\*\*\* |
+| creativity | +0.29\*\*\* | −0.04 | −0.04 | +0.09\*\*\* | +0.40\*\*\* | +0.03 |
+| metacognition | +0.38\*\*\* | −0.73\*\*\* | −0.26\*\*\* | +0.09\*\*\* | +0.25\*\*\* | +0.11\*\*\* |
+| knowledge, learning and memory | +0.29\*\*\* | −0.59\*\*\* | −0.26\*\*\* | −0.01 | +0.38\*\*\* | +0.24\*\*\* |
+| vision | −0.43\*\*\* | +0.13\*\*\* | −0.12\*\*\* | −0.08\* | +0.06\* | +0.11\*\* |
+| manipulation | −0.64\*\*\* | +0.34\*\*\* | +0.01 | −0.34\*\*\* | +0.09\*\*\* | +0.04 |
+| robotic intelligence | −0.63\*\*\* | +0.27\*\*\* | −0.26\*\*\* | −0.01 | +0.10\*\*\* | +0.14\*\*\* |
+
+: Regression of the OECD's nine domain scores on the six axes (standardised coefficients; the smaller the gap, the higher the score; \*\*\* p < 0.001, \*\* p < 0.01, \* p < 0.05; standard errors clustered by BLS code) {#tbl-oecd-domains}
+
+We can see that the projections of the six cognitive and social domains on R1 are
+positive, while those of the three physical domains are negative. When they are added
+together, they therefore offset each other, and the total effect is positive. On R2, by
+contrast, the projections of the six cognitive and social domains are negative and those
+of the three physical domains are positive, and together they come out negative. The
+problem does not lie in how the domains are measured. Rather, the final result cannot
+correctly reflect these measurements, and instead reflects how many times each similar
+thing is measured. In this design, there happen to be three more cognitive and social
+domains than physical ones. The nine original scores are in fact
+more informative than the final index, which is why we prefer not to compress a
+multidimensional measure into one dimension.
+
+However, the core problem there is less how many more times one side is measured than the
+considerable overlap between the domains, which the OECD's own paper also mentions [11].
+@tbl-oecd-domain-correlations gives the correlation matrix of the nine domains. We can
+see that, apart from creativity on the cognitive side, the domains on the same side are
+highly correlated with one another.
+
+| domain | (1) | (2) | (3) | (4) | (5) | (6) | (7) | (8) | (9) |
+|--------------------------|---------|---------|---------|---------|---------|---------|---------|---------|---------|
+| (1) language | 1.00 | 0.78 | 0.81 | 0.40 | 0.81 | 0.78 | −0.31 | −0.53 | −0.42 |
+| (2) social interaction | 0.78 | 1.00 | 0.86 | 0.32 | 0.79 | 0.69 | −0.13 | −0.44 | −0.20 |
+| (3) problem solving | 0.81 | 0.86 | 1.00 | 0.30 | 0.94 | 0.86 | −0.09 | −0.44 | −0.22 |
+| (4) creativity | 0.40 | 0.32 | 0.30 | 1.00 | 0.33 | 0.28 | −0.04 | −0.20 | −0.19 |
+| (5) metacognition | 0.81 | 0.79 | 0.94 | 0.33 | 1.00 | 0.86 | −0.12 | −0.47 | −0.30 |
+| (6) knowledge, learning and memory | 0.78 | 0.69 | 0.86 | 0.28 | 0.86 | 1.00 | −0.07 | −0.30 | −0.17 |
+| (7) vision | −0.31 | −0.13 | −0.09 | −0.04 | −0.12 | −0.07 | 1.00 | 0.62 | 0.68 |
+| (8) manipulation | −0.53 | −0.44 | −0.44 | −0.20 | −0.47 | −0.30 | 0.62 | 1.00 | 0.80 |
+| (9) robotic intelligence | −0.42 | −0.20 | −0.22 | −0.19 | −0.30 | −0.17 | 0.68 | 0.80 | 1.00 |
+
+: Correlations between the OECD's nine domain scores {#tbl-oecd-domain-correlations}
+
+The OECD's division into domains was inspired by a psychological theory, the
+Cattell–Horn–Carroll (CHC) theory [89]. Although the division suggests nine different
+domains, the nine are not in fact independent in the data. Their effective dimension,
+measured by the participation ratio, is only about 2.7. A possible explanation is that
+theories of this kind often come from observation and induction, and may sum up different
+sides of one problem as different factors. An index built on such domains may therefore
+overlook that some variables are essentially the same and measure them several times, and
+how many times often depends on how the theory divides them. This is why we think it
+better to start from the data and look there for orthogonal and stable dimensions, and
+why we do so in this paper.
+
+### 5.8 Labour-market regression
 
 Sections 5.2 to 5.5 describe the work. This section asks a different question:
 which properties of an occupation's position in the labour market carry
@@ -1381,7 +1697,7 @@ built on what people do should be, and it is the one entry in the table that
 should be read as a result about the measure rather than about the labour market.
 It also does useful negative work in the other direction: because prestige is so
 nearly recoverable from the features, and because it is nonetheless not what any
-of our axes is (Section 5.8 puts its correlation with R1 at −0.27 and with R3 at
+of our axes is (Section 5.9 puts its correlation with R1 at −0.27 and with R3 at
 0.00), the possibility that the axes are a status ranking wearing another name
 can be set aside. A study that has occupational content does not need to collect
 prestige separately.
@@ -1478,7 +1794,7 @@ has little power to explain why one occupation is displaced and another is not.
 The same shows up within its own group: decomposing the eight labour-market
 variables on their own, union coverage loads 0.04 on their leading direction, so
 it is not being swamped by the 216 feature columns — there is not much there to
-swamp. Where coverage does exist it can bind hard, and Section 5.8 takes the 2023
+swamp. Where coverage does exist it can bind hard, and Section 5.9 takes the 2023
 Writers Guild agreement as the case. But an empirical study of the United States
 should carry union coverage because it cannot be inferred from anything else,
 not because it is expected to move the estimate. In a country with higher and
@@ -1496,11 +1812,11 @@ size, self-employment or entry requirements, and since each plausibly affects
 whether a technically feasible substitution is carried out, an exposure measure
 on its own leaves them unaccounted for.
 
-### 5.8 Discussion of the labour market
+### 5.9 Discussion of the labour market
 
 #### What the market pays for
 
-Section 5.7 asked how much of each labour-market variable the features predict.
+Section 5.8 asked how much of each labour-market variable the features predict.
 For the variables that are largely predictable, a second question follows: which
 part of the work they attach to. It is answered by correlating each against the
 rotated axes, and the answer is not the one the task literature would lead one to
@@ -1556,7 +1872,7 @@ on both sides of the manual/mental divide, and that it is therefore the more
 likely locus of resistance to substitution than the medium of work is; on that
 conjecture, an exposure measure organised around the manual/mental divide would
 be organised around the wrong axis. Our data cannot test this, and we do not
-claim it as a result. Section 5.6 reports that two published measures disagree
+claim it as a result. Section 5.7 reports that two published measures disagree
 along precisely this axis, which is consistent with the conjecture without
 confirming it.
 
@@ -1566,7 +1882,7 @@ The three axes describe what an occupation requires. Whether a technically feasi
 
 Collective agreements can constrain what an employer does with a technology, and there is now a worked example. The 2023 Writers Guild of America agreement [59], reached after a 148-day strike [85], is the first collective bargaining agreement anywhere to place explicit limits on generative AI. It does not ban the technology. It establishes that AI-generated material is not literary material under the agreement, so it cannot receive writing credit, cannot be used to reduce the minimum number of writers a production must hire, and cannot be required of a writer; studios must disclose AI-generated material given to writers as source material. The companion SAG-AFTRA agreement [86] governs digital replicas and synthetic performers through consent and compensation requirements rather than prohibition. Both are instructive for what they show is possible and for what they show is not: neither guild obtained a restriction on training models on members' work, and SAG-AFTRA stated plainly that an outright ban was not achievable in that round [86]. The constraint operates on the use of the output within covered productions, not on the capability itself.
 
-This is also a demonstration of how narrow the mechanism is. The agreements bind only work performed under them. Production that moves outside the covered perimeter is unaffected, and the perimeter is not fixed. And the conditions that produced them are unusual: the Writers Guild bargains at sector level rather than firm by firm, which few American unions can do. Nationally, around one worker in ten is represented by a union, and the share is lower in the private sector and lower still in the industries with the highest measured substitutability. Our own figures point the same way: the median occupation in the data has 9 percent coverage, with quartiles at 4 and 16, so most of the distribution sits in a narrow band near zero. Union coverage is independent of the feature data — no description of what an occupation requires predicts whether it is organised, which is Section 5.7's result and, in a different literature, Weeden's [50] — but independence is not the same as reach. An institution that is orthogonal to the work and present for a tenth of it can protect that tenth and no more.
+This is also a demonstration of how narrow the mechanism is. The agreements bind only work performed under them. Production that moves outside the covered perimeter is unaffected, and the perimeter is not fixed. And the conditions that produced them are unusual: the Writers Guild bargains at sector level rather than firm by firm, which few American unions can do. Nationally, around one worker in ten is represented by a union, and the share is lower in the private sector and lower still in the industries with the highest measured substitutability. Our own figures point the same way: the median occupation in the data has 9 percent coverage, with quartiles at 4 and 16, so most of the distribution sits in a narrow band near zero. Union coverage is independent of the feature data — no description of what an occupation requires predicts whether it is organised, which is Section 5.8's result and, in a different literature, Weeden's [50] — but independence is not the same as reach. An institution that is orthogonal to the work and present for a tenth of it can protect that tenth and no more.
 
 Two readings follow, and they differ in which margin they attend to. On one account, which we take from the labour-advocacy literature, the danger is distributional and works through bargaining power: the workers with the least of it are dismissed first, dismissals at scale become unemployment at scale, and unemployment at scale becomes a problem of social stability rather than of labour economics. On this reading, the appropriate policy response to AI is to strengthen workers' bargaining position, and the low coverage documented above is the central fact.
 
@@ -1578,7 +1894,7 @@ For the coordinate system, the implication is a modest one. The institutional va
 
 ## 6 Conclusion
 
-<!-- TODO: write the conclusion once Sections 5.6 and 5.8 are corrected. -->
+<!-- TODO: write the conclusion once Sections 5.6 and 5.9 are corrected. -->
 
 ---
 
@@ -1758,4 +2074,10 @@ This paper includes information from the O\*NET® 31.0 Database, O\*NET OnLine a
 
 [85] Reynolds, H. (2023). Hollywood unions take different approaches to AI protections. *Harvard Journal of Sports and Entertainment Law* (online), October 2023. https://journals.law.harvard.edu/jsel/2023/10/hollywood-unions-take-different-approaches-to-ai-protections/
 
-[86] SAG-AFTRA (2023). *Artificial intelligence resources: 2023 TV/Theatrical Contracts*. Web page. https://www.sagaftra.org/contracts-industry-resources/contracts/2023-tvtheatrical-contracts/artificial-intelligence-resources
+[86] SAG-AFTRA (2023). *Artificial intelligence resources: 2023 TV/Theatrical Contracts*. Web page. https://www.sagaftra.org/contracts-industry-resources/contracts/2023-tvtheatrical-contracts/artificial-intelligence-resource
+
+[87] Anthropic (2026). *Anthropic Economic Index data* (release-2026-10, v1.0) [Data set]. https://www.anthropic.com/economic-index
+
+[88] Dey, M., Dinlersoz, E., Foster, L., Grim, C., Haltiwanger, J., Meyer, P. B., Pabilonia, S. W., Pande, A., Stinson, M., Wang, S., & Wolf, Z. (2026). *AI exposure and adoption among U.S. firms*. BLS Working Paper 591. https://www.bls.gov/osmr/research-papers/2026/pdf/ec260040.pdf
+
+[89] OECD (2025). *OECD AI Capability Indicators technical report*. OECD Publishing. https://www.oecd.org/content/dam/oecd/en/publications/reports/2025/11/oecd-ai-capability-indicators-technical-report_d3762d1a/9cdb3dd1-en.pdfs

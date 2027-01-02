@@ -9,7 +9,7 @@ web page is the working version; the PDF the released one.
 
 No Python runs when either is built. Both read files committed in
 `output/`: `pca_rotated/occupation_coordinates.csv`,
-`pca_rotated/axis_loadings.csv`, `acs_young_share/acs_young_share.csv` and
+`pca_rotated/axis_loadings.csv` and
 `resampling_stability/subspace_stability.png`. Commit them again after
 re-running the scripts that write them. Hand-made images are in
 `publish/assets/`.
@@ -22,7 +22,7 @@ re-running the scripts that write them. Hand-made images are in
 | `figures.qmd` | a web page with the figures at full size |
 | `_quarto.yml` | the web page: which files are rendered, layout, fonts, the scripts and CSVs it loads |
 | `publish/web/theme.scss` | typography and colours of the web page |
-| `publish/web/figures.js` | draws the interactive figures in the browser with plotly.js, from `output/pca_rotated/occupation_coordinates.csv`, `output/pca_rotated/axis_loadings.csv` and `output/acs_young_share/acs_young_share.csv` |
+| `publish/web/figures.js` | draws the interactive figures in the browser with plotly.js, from `output/pca_rotated/occupation_coordinates.csv` and `output/pca_rotated/axis_loadings.csv` |
 | `_quarto-pdf.yml` | the PDF: page size, margins, type size, and the steps below |
 | `publish/pdf/print_figures.ts` | before rendering: opens each interactive figure in headless Chrome, drawn by `figures.js`, and exports it to `output/figures/` as SVG (PNG for the 3-D figure) |
 | `publish/pdf/figures.lua` | during rendering: puts each figure into the PDF with its print caption |

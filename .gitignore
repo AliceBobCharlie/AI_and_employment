@@ -12,7 +12,6 @@ output/**
 !output/pca_rotated/occupation_coordinates.csv
 !output/pca_rotated/axis_loadings.csv
 !output/resampling_stability/subspace_stability.png
-!output/acs_young_share/acs_young_share.csv
 
 # Build and editor files. The last two Quarto lines are the exact form Quarto
 # checks for; with them here it does not append them on every render.

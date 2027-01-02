@@ -261,15 +261,6 @@ main .table-striped > tbody > tr:nth-of-type(odd) > * {
   height: clamp(380px, 60vh, 580px);
 }
 
-// #plot-young. figures.js adds .plot-young-stacked when it stacks the panels.
-.plot-young {
-  height: 340px;
-}
-
-.plot-young.plot-young-stacked {
-  height: 1050px;
-}
-
 // .plot-axis: one figure per axis, loadings above occupations.
 .plot-axis {
   height: 1050px;

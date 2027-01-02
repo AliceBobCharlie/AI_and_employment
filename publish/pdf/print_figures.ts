@@ -31,7 +31,6 @@ const FIGURE_FONT = "New Computer Modern";
 const SIZES: Record<string, [number, number]> = {
   "plot-axis": [700, 1050],
   "plot-space": [700, 560],
-  "plot-young": [860, 340],
 };
 const IMAGE_SCALE = 3;          // PNG pixels per CSS pixel
 const TIMEOUT_MS = 60_000;
